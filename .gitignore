@@ -1,0 +1,41 @@
+# macOS and editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Private recruiting working data
+candidate-notes/
+candidates/
+private/
+raw-notes/
+raw-transcripts/
+exports/
+local-data/
+*.csv
+*.xlsx
+*.xls
+*.pdf
+
+# Local tooling
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+
+# Local agent/runtime context
+AGENTS.md
+.claude/
+
+# Personal interview prep notes
+docs/interview-prep-*.md

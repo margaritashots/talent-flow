@@ -1,0 +1,2390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Talent Flow Prototype</title>
+  <style>
+    :root {
+      --ink: #1f2522;
+      --muted: #68736f;
+      --paper: #fff8ea;
+      --panel: rgba(255, 252, 243, 0.86);
+      --line: rgba(31, 37, 34, 0.14);
+      --moss: #4e6f58;
+      --moss-dark: #2f4f3a;
+      --leaf: #7b9255;
+      --clay: #d5794f;
+      --ochre: #e7b43e;
+      --sky: #98d6f2;
+      --sky-deep: #5faccd;
+      --rose: #cf6f9a;
+      --cosmos: #b98bdc;
+      --cream-petal: #fff3b5;
+      --shadow: 0 18px 46px rgba(58, 64, 38, 0.13);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 16% 7%, rgba(255, 245, 186, 0.95) 0 2.6rem, rgba(255, 245, 186, 0.22) 2.7rem 9rem, transparent 18rem),
+        radial-gradient(circle at 86% 16%, rgba(207, 111, 154, 0.22), transparent 22rem),
+        radial-gradient(circle at 28% 36%, rgba(185, 139, 220, 0.2), transparent 26rem),
+        linear-gradient(180deg, rgba(152, 214, 242, 0.68) 0%, rgba(255, 248, 234, 0.96) 30%, #f2e4cd 100%);
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px;
+      border-right: 1px solid var(--line);
+      background:
+        linear-gradient(110deg, transparent 0 24%, rgba(255, 249, 239, 0.08) 24.2% 24.8%, transparent 25% 100%),
+        radial-gradient(circle at 12% 18%, rgba(231, 180, 62, 0.22), transparent 11rem),
+        linear-gradient(180deg, rgba(47, 79, 58, 0.96), rgba(29, 58, 42, 0.98));
+      color: #fff9ef;
+      overflow: auto;
+    }
+
+    .brand {
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: rgba(255, 249, 239, 0.76);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+    }
+
+    .brand p {
+      margin: 14px 0 0;
+      color: rgba(255, 249, 239, 0.74);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .nav-button {
+      width: 100%;
+      border: 1px solid rgba(255, 249, 239, 0.18);
+      border-radius: 18px;
+      padding: 12px 13px;
+      background: rgba(255, 249, 239, 0.08);
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .nav-button:hover, .nav-button.active {
+      transform: translateX(4px);
+      background: rgba(255, 249, 239, 0.18);
+      border-color: rgba(255, 249, 239, 0.38);
+    }
+
+    .nav-button strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-button span {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255, 249, 239, 0.68);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .main {
+      padding: 30px clamp(18px, 4vw, 54px) 50px;
+      overflow: hidden;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: block;
+      margin-bottom: 18px;
+    }
+
+    .hero-card, .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-card {
+      padding: clamp(22px, 3vw, 32px);
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(120deg, rgba(255, 252, 243, 0.94), rgba(255, 250, 231, 0.82)),
+        radial-gradient(circle at 88% 18%, rgba(213, 121, 79, 0.22), transparent 13rem),
+        radial-gradient(circle at 22% 8%, rgba(152, 214, 242, 0.34), transparent 18rem);
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      right: 40px;
+      top: -48px;
+      width: 360px;
+      height: 230px;
+      opacity: 0.28;
+      background:
+        linear-gradient(80deg, transparent 0 18%, var(--leaf) 18.3% 18.8%, transparent 19% 100%),
+        linear-gradient(104deg, transparent 0 38%, var(--leaf) 38.3% 38.8%, transparent 39% 100%),
+        radial-gradient(circle at 26% 62%, var(--rose) 0 14px, transparent 15px),
+        radial-gradient(circle at 58% 34%, var(--ochre) 0 12px, transparent 13px),
+        radial-gradient(circle at 74% 68%, var(--cosmos) 0 15px, transparent 16px);
+      pointer-events: none;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, rgba(128, 71, 38, 0.22) 0 16px, transparent 17px),
+        conic-gradient(from 18deg, rgba(213, 121, 79, 0.34), rgba(255, 218, 114, 0.22), rgba(207, 111, 154, 0.26), rgba(213, 121, 79, 0.34));
+    }
+
+    .hero-card h2 {
+      position: relative;
+      max-width: 820px;
+      margin: 0;
+      font-size: clamp(32px, 4vw, 56px);
+      line-height: 0.94;
+      letter-spacing: -0.075em;
+    }
+
+    .hero-card p {
+      position: relative;
+      max-width: 760px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .control-card {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .role-context {
+      margin-bottom: 18px;
+    }
+
+    .role-context .control-stack {
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      align-items: end;
+    }
+
+    .control-card h3, .panel h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 252, 243, 0.64);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 26px;
+      letter-spacing: -0.06em;
+    }
+
+    .stage-map {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(145px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stage-card {
+      min-height: 98px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 13px;
+      background: rgba(255, 252, 243, 0.62);
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .stage-card:hover, .stage-card.active {
+      transform: translateY(-2px);
+      border-color: rgba(231, 180, 62, 0.72);
+      box-shadow: 0 12px 26px rgba(56, 45, 31, 0.11);
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .stage-index {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--moss-dark);
+      color: #fff9ef;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .stage-card h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .stage-card p {
+      display: none;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.38;
+      font-size: 13px;
+    }
+
+    .stage-count {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      color: var(--muted);
+    }
+
+    .stage-count strong {
+      color: var(--ink);
+      font-size: 22px;
+      letter-spacing: -0.05em;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .workspace-grid aside {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .workspace-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .workspace-header h3 {
+      margin: 0 0 5px;
+      font-size: 24px;
+      letter-spacing: -0.05em;
+    }
+
+    .workspace-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .section-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.42), rgba(255, 243, 181, 0.2)),
+        rgba(255, 255, 255, 0.34);
+    }
+
+    .section-tab {
+      border: 1px solid transparent;
+      border-radius: 16px;
+      padding: 11px 12px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .section-tab strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-tab span {
+      display: block;
+      margin-top: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section-tab.active {
+      border-color: rgba(231, 180, 62, 0.5);
+      background: linear-gradient(135deg, rgba(255, 243, 181, 0.5), rgba(207, 111, 154, 0.12));
+      color: var(--moss-dark);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .toolbar-spacer {
+      flex: 1 1 auto;
+    }
+
+    .chip, .primary-action, .ghost-action {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active, .primary-action {
+      background: linear-gradient(135deg, var(--moss-dark), #2b675f);
+      border-color: rgba(47, 79, 58, 0.9);
+      color: #fff9ef;
+    }
+
+    .ghost-action {
+      background: transparent;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(210px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .board-column {
+      min-height: 430px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 13px;
+      background: rgba(255, 252, 243, 0.52);
+    }
+
+    .board-column h4 {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin: 0 0 12px;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .candidate-card {
+      display: grid;
+      gap: 9px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.58);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .candidate-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(56, 45, 31, 0.12);
+    }
+
+    .candidate-card strong {
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .candidate-card small {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .mini-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      background: rgba(255, 252, 243, 0.56);
+    }
+
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f3e6c9;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(231, 180, 62, 0.14); }
+
+    .badge {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: rgba(78, 111, 88, 0.12);
+      color: var(--moss-dark);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .risk { background: rgba(184, 107, 75, 0.13); color: #8a442b; }
+    .source { background: rgba(90, 125, 143, 0.14); color: #315466; }
+
+    .playbook-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .insight-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(78, 111, 88, 0.08);
+    }
+
+    .insight-card span {
+      display: block;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .insight-card strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 24px;
+      letter-spacing: -0.05em;
+    }
+
+    .playbook-item {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.42);
+    }
+
+    .playbook-item strong {
+      display: block;
+      margin-bottom: 5px;
+      letter-spacing: -0.02em;
+    }
+
+    .playbook-item span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .health-card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.44);
+    }
+
+    .health-card strong {
+      display: block;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .page-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .page-card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .page-card span {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .page-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+    }
+
+    .page-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.38;
+      font-size: 14px;
+    }
+
+    .health-meter {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(31, 37, 34, 0.1);
+      margin: 10px 0;
+    }
+
+    .health-meter span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--clay), var(--ochre), var(--leaf), var(--sky-deep));
+      border-radius: inherit;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .check-dot {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      border-radius: 50%;
+      background: rgba(184, 107, 75, 0.18);
+      color: #8a442b;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .check-dot.done {
+      background: rgba(78, 111, 88, 0.18);
+      color: var(--moss-dark);
+    }
+
+    .candidate-detail {
+      display: grid;
+      gap: 14px;
+    }
+
+    .detail-header {
+      padding: 18px;
+      border-radius: 22px;
+      background: var(--moss-dark);
+      color: #fff9ef;
+    }
+
+    .detail-header h3 {
+      margin: 0 0 5px;
+      font-size: 27px;
+      letter-spacing: -0.05em;
+    }
+
+    .detail-header p {
+      margin: 0;
+      color: rgba(255, 249, 239, 0.72);
+    }
+
+    .signal-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.44);
+    }
+
+    .signal-card h4 {
+      margin: 0 0 7px;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+
+    .signal-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.43;
+      font-size: 14px;
+    }
+
+    .draft-box {
+      white-space: pre-wrap;
+      border: 1px solid rgba(78, 111, 88, 0.22);
+      border-radius: 18px;
+      padding: 15px;
+      background: rgba(78, 111, 88, 0.08);
+      color: #243329;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .split-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      max-width: 360px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #1f2522;
+      color: #fff9ef;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .hero, .workspace-grid { grid-template-columns: 1fr; }
+      .workspace-grid aside { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 650px) {
+      .main { padding: 18px; }
+      .metrics { grid-template-columns: 1fr; }
+      .stage-map { grid-template-columns: repeat(6, 165px); }
+      .split-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="eyebrow">Talent Flow Prototype</div>
+        <h1>Talent Flow</h1>
+        <p>Interactive map for the operating system behind senior full-cycle recruiting: playbooks, candidates, signals, outreach, and decision quality.</p>
+      </div>
+      <div class="nav-group" id="stageNav"></div>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="hero-card">
+          <div class="eyebrow" style="color: var(--moss-dark);">End-to-end workflow</div>
+          <h2>Turn recruiting workflows into a talent operating system.</h2>
+          <p>Each stage has a purpose, a playbook, candidate signals to capture, and a next best action. Candidate data below is synthetic and only exists to make the flow tangible.</p>
+        </div>
+      </section>
+
+      <section class="workspace-grid">
+        <div>
+          <div class="panel">
+            <div class="workspace-header">
+              <div>
+                <h3 id="workspaceTitle">Command Center</h3>
+                <p id="workspaceDescription">Start here. Choose the recruiting page your team needs: pipeline, outreach, candidate prep, hiring-manager updates, or reporting.</p>
+              </div>
+            </div>
+            <div class="section-tabs" id="sectionTabs">
+              <button class="section-tab active" data-section="command"><strong>Command Center</strong><span>Role OS</span></button>
+              <button class="section-tab" data-section="pipeline"><strong>Pipeline</strong><span>Candidates</span></button>
+              <button class="section-tab" data-section="outreach"><strong>Outreach + Screen</strong><span>Recruiter Flow</span></button>
+              <button class="section-tab" data-section="candidate-experience"><strong>Candidate Experience</strong><span>Prep</span></button>
+              <button class="section-tab" data-section="hm-partnership"><strong>HM Partnership</strong><span>Hiring Team</span></button>
+              <button class="section-tab" data-section="reporting"><strong>Reporting</strong><span>Progress</span></button>
+            </div>
+            <div class="toolbar" id="viewToolbar">
+              <button class="chip active" data-view="dashboard">Dashboard</button>
+              <button class="chip" data-view="board">Board</button>
+              <button class="chip" data-view="table">Tracker</button>
+              <button class="chip" data-view="outreach">Outreach Queue</button>
+              <button class="chip" data-view="screen-workspace">Recruiter Screen</button>
+              <button class="chip" data-view="interview-playbook">Interview Playbook</button>
+              <button class="chip" data-view="candidate-docs">Candidate Docs</button>
+              <button class="chip" data-view="hm-dashboard">HM Dashboard</button>
+              <button class="chip" data-view="hiring-updates">Hiring Updates</button>
+              <button class="chip" data-view="analytics">Progress</button>
+              <span class="toolbar-spacer"></span>
+              <button class="ghost-action" id="resetDemo">Reset Demo</button>
+              <button class="primary-action" id="addSynthetic">+ Add Synthetic Candidate</button>
+            </div>
+            <div id="primaryView">
+              <div class="role-strip">
+                <div class="insight-card"><span>Role Title</span><strong>AI Engineer</strong></div>
+                <div class="insight-card"><span>Role Area</span><strong>AI Engineer</strong></div>
+                <div class="insight-card"><span>Location</span><strong>Hybrid NYC</strong></div>
+                <div class="insight-card"><span>Priority</span><strong>High</strong></div>
+              </div>
+              <div class="playbook-list">
+                <div class="playbook-item"><strong>Command Center</strong><span>Use this as the team entry point for Talent Flow. Pick a page above based on what you need to do: manage pipeline, run outreach, prep candidates, partner with hiring managers, or review progress.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="panel">
+            <h3 id="stageTitle">Stage Playbook</h3>
+            <div class="playbook-list" id="playbookList"></div>
+          </div>
+          <div class="panel">
+            <h3>Candidate Detail</h3>
+            <div class="candidate-detail" id="candidateDetail"></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel control-card role-context">
+        <h3>Role Workspace</h3>
+        <div class="control-stack">
+          <div class="field">
+            <label for="roleSelect">Active Role</label>
+            <select id="roleSelect"></select>
+          </div>
+          <div class="field">
+            <label for="roleAreaSelect">Role Area</label>
+            <select id="roleAreaSelect">
+              <option>Software Engineer</option>
+              <option>Forward Deployed Engineer</option>
+              <option>AI Engineer</option>
+              <option>ML Engineer</option>
+              <option>Product Manager</option>
+              <option>GTM / Ops</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="roleLocationSelect">Location</label>
+            <select id="roleLocationSelect">
+              <option>New York</option>
+              <option>San Francisco</option>
+              <option>Remote US</option>
+              <option>Hybrid NYC</option>
+              <option>Hybrid SF</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="searchInput">Search Candidates</label>
+            <input id="searchInput" type="search" placeholder="Name, company, signal..." />
+          </div>
+          <div class="field">
+            <label for="sourceFilter">Personalization Source</label>
+            <select id="sourceFilter">
+              <option value="all">All sources</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="screen">Recruiter screen</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics" id="metrics"></section>
+      <section class="stage-map" id="stageMap"></section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const stages = [
+      { id: "strategy", label: "Role Strategy", summary: "Define the business need, scorecard, and search thesis.", color: "moss" },
+      { id: "sourcing", label: "Market + Sourcing", summary: "Map target pools, source candidates, and prioritize pipeline quality.", color: "ochre" },
+      { id: "outreach", label: "Outreach", summary: "Generate warm email and InMail with one specific candidate signal.", color: "clay" },
+      { id: "screen", label: "Recruiter Screen", summary: "Capture logistics, technical scope, motivators, and routing signals.", color: "sky" },
+      { id: "interview", label: "Interview + Debrief", summary: "Run structured loops and turn feedback into decision-quality evidence.", color: "rose" },
+      { id: "offer", label: "Offer + Close", summary: "Manage offer strategy, close risks, and onboarding handoff.", color: "moss" }
+    ];
+
+    const playbooks = {
+      strategy: [
+        ["Goal", "Clarify why the role exists and what outcomes matter in the first 6-12 months."],
+        ["Inputs", "Business context, HM priorities, must-have capabilities, tradeoff axes, level, compensation, location."],
+        ["Output", "Role strategy brief, scorecard, calibration questions, sourcing thesis."]
+      ],
+      sourcing: [
+        ["Goal", "Build a focused market map and sourcing plan instead of a generic keyword scrape."],
+        ["Signals", "Target companies, title variants, adjacent pools, location fit, seniority signal, technical depth."],
+        ["Output", "Saved searches, priority target list, candidate shortlist, weekly sourcing targets."]
+      ],
+      outreach: [
+        ["Goal", "Create scalable outreach that still feels researched and human."],
+        ["Rules", "Use one LinkedIn or recruiter-screen nugget, label the source, keep CTA low-friction."],
+        ["Output", "Email draft, InMail draft, follow-up angle, quality flags, response outcome, approval status."]
+      ],
+      screen: [
+        ["Goal", "Validate motivation, logistics, technical alignment, and level before HM review."],
+        ["Signals", "Scope, architecture ownership, strongest languages, ML lifecycle, systems depth, motivators."],
+        ["Output", "RecruiterScreen record, fit recommendation, routing notes, follow-up tasks."]
+      ],
+      interview: [
+        ["Goal", "Separate evidence from interpretation and preserve disagreement before decisions."],
+        ["Checks", "Strongest positive signal, largest risk, open questions, confidence, decision owner."],
+        ["Output", "Debrief, recommendation, next action, candidate communication plan."]
+      ],
+      offer: [
+        ["Goal", "Create a close plan based on motivators, risks, comp reality, and timing."],
+        ["Inputs", "Candidate priorities, competing processes, approvals, HM involvement, start-date needs."],
+        ["Output", "Offer strategy, close notes, accepted/declined reason, onboarding handoff."]
+      ]
+    };
+
+    const STORAGE_KEY = "recruiting_flow_dashboard_v1";
+
+    const workspaceSections = [
+      {
+        id: "command",
+        label: "Command Center",
+        eyebrow: "Role OS",
+        description: "Start here. Choose the recruiting page your team needs: pipeline, outreach, candidate prep, hiring-manager updates, or reporting.",
+        views: [
+          { id: "dashboard", label: "Dashboard" }
+        ]
+      },
+      {
+        id: "pipeline",
+        label: "Pipeline",
+        eyebrow: "Candidates",
+        description: "Track candidate movement, stage health, and active pipeline quality.",
+        views: [
+          { id: "board", label: "Board" },
+          { id: "table", label: "Tracker" }
+        ]
+      },
+      {
+        id: "outreach",
+        label: "Outreach + Screen",
+        eyebrow: "Recruiter Flow",
+        description: "Manage warm outreach, candidate responses, and recruiter screen capture.",
+        views: [
+          { id: "outreach", label: "Outreach Queue" },
+          { id: "screen-workspace", label: "Recruiter Screen" }
+        ]
+      },
+      {
+        id: "candidate-experience",
+        label: "Candidate Experience",
+        eyebrow: "Prep",
+        description: "Create interview playbooks and candidate-facing documents from the same role context.",
+        views: [
+          { id: "interview-playbook", label: "Interview Playbook" },
+          { id: "candidate-docs", label: "Candidate Docs" }
+        ]
+      },
+      {
+        id: "hm-partnership",
+        label: "HM Partnership",
+        eyebrow: "Hiring Team",
+        description: "Give hiring managers decision-safe summaries and twice-weekly update drafts.",
+        views: [
+          { id: "hm-dashboard", label: "HM Dashboard" },
+          { id: "hiring-updates", label: "Hiring Updates" }
+        ]
+      },
+      {
+        id: "reporting",
+        label: "Reporting",
+        eyebrow: "Progress",
+        description: "Understand response signal, source quality, and stage distribution.",
+        views: [
+          { id: "analytics", label: "Progress" }
+        ]
+      }
+    ];
+
+    const roles = [
+      {
+        id: "ai-engineer",
+        name: "AI Engineer",
+        area: "AI Engineer",
+        location: "Hybrid NYC",
+        company: "Invisible Technologies",
+        priority: "High",
+        enablement: {
+          intake: true,
+          scorecard: true,
+          sourcingThesis: true,
+          outreachTemplate: true,
+          screenGuide: true,
+          candidateGuide: true,
+          interviewLoop: false,
+          debriefTemplate: false,
+          closePlan: false
+        },
+        slas: { hmReviewHours: 18, feedbackHours: 31, followUpHours: 42 },
+        blockers: ["Interview loop needs final calibration", "Debrief template not yet attached"],
+        hiringManager: "Priya Shah",
+        decisionNeeded: "Confirm interview loop and advance Mina to HM conversation.",
+        decisionOwner: "Priya Shah",
+        decisionDue: "Today 4 PM",
+        hmUpdateCadence: "Tue/Fri",
+        urgentBlockers: ["Interview loop calibration needed before Mina can move forward."]
+      },
+      {
+        id: "staff-fde",
+        name: "Staff Forward Deployed Engineer",
+        area: "Forward Deployed Engineer",
+        location: "New York",
+        company: "Invisible Technologies",
+        priority: "High",
+        enablement: {
+          intake: true,
+          scorecard: true,
+          sourcingThesis: true,
+          outreachTemplate: true,
+          screenGuide: true,
+          candidateGuide: true,
+          interviewLoop: true,
+          debriefTemplate: true,
+          closePlan: true
+        },
+        slas: { hmReviewHours: 8, feedbackHours: 14, followUpHours: 20 },
+        blockers: [],
+        hiringManager: "Daniel Lee",
+        decisionNeeded: "Finalize offer close support for Leah.",
+        decisionOwner: "Daniel Lee",
+        decisionDue: "Friday 12 PM",
+        hmUpdateCadence: "Tue/Fri",
+        urgentBlockers: []
+      },
+      {
+        id: "ml-platform",
+        name: "ML Platform Engineer",
+        area: "ML Engineer",
+        location: "Remote US",
+        company: "Example AI Lab",
+        priority: "Medium",
+        enablement: {
+          intake: true,
+          scorecard: false,
+          sourcingThesis: true,
+          outreachTemplate: false,
+          screenGuide: true,
+          candidateGuide: false,
+          interviewLoop: false,
+          debriefTemplate: false,
+          closePlan: false
+        },
+        slas: { hmReviewHours: 30, feedbackHours: 52, followUpHours: 70 },
+        blockers: ["Scorecard needs approval", "Outreach template missing", "Feedback SLA at risk"],
+        hiringManager: "Morgan Chen",
+        decisionNeeded: "Approve scorecard before sourcing expands.",
+        decisionOwner: "Morgan Chen",
+        decisionDue: "Thursday 3 PM",
+        hmUpdateCadence: "Tue/Fri",
+        urgentBlockers: ["Feedback SLA is at risk and scorecard approval is blocking search quality."]
+      }
+    ];
+
+    const seedCandidates = [
+      {
+        id: "c1", first: "Avery", last: "Chen", title: "Senior Software Engineer", company: "Quant Finance Firm", location: "New York", roleId: "ai-engineer", stage: "outreach", score: 4.7, source: "linkedin", risk: "low", channel: "Email", outreachStatus: "sent", responseStatus: "no response yet", responseOutcome: "pending",
+        signal: "Current engineering scope suggests strong ownership in high-pressure technical environments.",
+        screen: "Not screened yet. Likely strong fit for ambiguity and stakeholder-facing systems.",
+        draft: "Hi Avery,\n\nI came across your profile and noticed your software engineering work in a high-ownership environment. I am hiring an AI Engineer at Invisible Technologies, embedded with a major enterprise client adopting AI at scale.\n\nGiven your current work in a high-pressure engineering environment, this could be relevant if you want more end-to-end ownership and direct business impact.\n\nWorth a 15-minute intro?",
+        hmSummary: "High-signal outbound prospect. Not ready for HM review until candidate responds.",
+        strongestEvidence: "Current software engineering scope suggests ownership in a high-pressure environment.",
+        riskSignal: "No candidate response yet, so motivation and logistics are unknown.",
+        openQuestion: "Would Avery be interested in a client-embedded AI engineering role?",
+        hmRecommendation: "No HM action until response; recruiter should follow up.",
+        decisionStatus: "No HM action",
+        decisionDue: "Next cadence",
+        decisionUrgency: "normal",
+        decisionOwner: "Recruiter"
+      },
+      {
+        id: "c2", first: "Mina", last: "Patel", title: "Machine Learning Engineer", company: "Marketplace Platform", location: "Brooklyn", roleId: "ai-engineer", stage: "screen", score: 4.5, source: "mixed", risk: "medium", channel: "InMail", outreachStatus: "responded", responseStatus: "responded", responseOutcome: "interested",
+        signal: "Production ranking and applied ML background maps well to deployed AI systems, not prototype-only work.",
+        screen: "Screen signal: end-to-end ML lifecycle, Python/PyTorch, wants customer-visible impact.",
+        draft: "Hi Mina,\n\nYour applied ML work stood out because this role needs someone who can take systems past experimentation into production. Invisible is hiring AI Engineers who build workflows and LLM-powered systems for enterprise teams.\n\nIf you are looking for more ownership and faster feedback from real users, this may be worth comparing against your current path.\n\nOpen to a 20-minute call?",
+        hmSummary: "Interested candidate with applied ML production signal. Ready for HM calibration if loop is confirmed.",
+        strongestEvidence: "Production ranking and applied ML background maps to deployed AI systems.",
+        riskSignal: "Need to validate enterprise stakeholder communication and level calibration.",
+        openQuestion: "Does Mina's ML production depth meet the AI Engineer bar for client-facing ambiguity?",
+        hmRecommendation: "Advance to HM conversation after interview loop calibration.",
+        decisionStatus: "Needs HM review",
+        decisionDue: "Today 4 PM",
+        decisionUrgency: "urgent",
+        decisionOwner: "Priya Shah"
+      },
+      {
+        id: "c3", first: "Jordan", last: "Rivera", title: "Staff Engineer", company: "Collaboration Software Co", location: "New York", roleId: "staff-fde", stage: "interview", score: 4.3, source: "screen", risk: "low", channel: "Email", outreachStatus: "responded", responseStatus: "responded", responseOutcome: "interested",
+        signal: "Recruiter screen shows architecture ownership and comfort translating tradeoffs to product leaders.",
+        screen: "Screen completed: strong API/platform depth, staff-level project scope, motivated by customer impact.",
+        draft: "Follow-up angle: emphasize staff-level ownership, direct customer feedback loops, and technical-business translation.",
+        hmSummary: "Interview-stage candidate with staff-level architecture and stakeholder translation signal.",
+        strongestEvidence: "Architecture ownership and comfort translating tradeoffs to product leaders.",
+        riskSignal: "Panel still needs to validate depth against staff-level ambiguity.",
+        openQuestion: "Does Jordan show enough customer-facing ownership for Forward Deployed scope?",
+        hmRecommendation: "Complete structured panel and collect evidence before debrief.",
+        decisionStatus: "Interview feedback needed",
+        decisionDue: "Friday 10 AM",
+        decisionUrgency: "normal",
+        decisionOwner: "Daniel Lee"
+      },
+      {
+        id: "c4", first: "Sam", last: "Okafor", title: "Engineering Manager, ML", company: "Payments Platform", location: "Remote", roleId: "ml-platform", stage: "sourcing", score: 3.9, source: "linkedin", risk: "medium", channel: "Email", outreachStatus: "not sent", responseStatus: "not contacted", responseOutcome: "not contacted",
+        signal: "ML platform leadership could fit future searches, but current location and hands-on depth need validation.",
+        screen: "Not screened. Needs calibration on IC vs manager motivation.",
+        draft: "Potential nurture angle: technical leadership, platform leverage, and return to hands-on building.",
+        hmSummary: "Possible future-fit candidate; not yet ready for HM review because role scorecard is unresolved.",
+        strongestEvidence: "ML platform leadership may map to platform leverage.",
+        riskSignal: "IC versus manager motivation and hands-on depth are unvalidated.",
+        openQuestion: "Should this search prioritize hands-on IC depth or ML platform leadership?",
+        hmRecommendation: "Approve scorecard before recruiter expands outreach.",
+        decisionStatus: "Scorecard decision needed",
+        decisionDue: "Thursday 3 PM",
+        decisionUrgency: "urgent",
+        decisionOwner: "Morgan Chen"
+      },
+      {
+        id: "c5", first: "Leah", last: "Morgan", title: "Forward Deployed Engineer", company: "Enterprise AI Platform", location: "New York", roleId: "staff-fde", stage: "offer", score: 4.8, source: "mixed", risk: "low", channel: "Email", outreachStatus: "responded", responseStatus: "responded", responseOutcome: "interested",
+        signal: "Forward deployed background plus enterprise delivery experience directly aligns with client-embedded work.",
+        screen: "Offer-stage close signal: motivated by scope, wants strong technical peers, evaluating one competing process.",
+        draft: "Close plan: reinforce elite technical team, enterprise impact, and speed of ownership in first 90 days.",
+        hmSummary: "Offer-stage finalist with direct forward-deployed and enterprise delivery alignment.",
+        strongestEvidence: "Forward deployed background plus enterprise delivery experience aligns with client-embedded work.",
+        riskSignal: "Candidate is evaluating one competing process.",
+        openQuestion: "Can HM reinforce scope and technical peer quality before final decision?",
+        hmRecommendation: "HM should join close touchpoint and reinforce first-90-day ownership.",
+        decisionStatus: "Close support needed",
+        decisionDue: "Friday 12 PM",
+        decisionUrgency: "normal",
+        decisionOwner: "Daniel Lee"
+      }
+    ];
+
+    let candidates = JSON.parse(JSON.stringify(seedCandidates));
+    let selectedStage = "outreach";
+    let selectedSection = "command";
+    let selectedView = "dashboard";
+    let selectedCandidateId = candidates[0].id;
+
+    const els = {
+      stageNav: document.getElementById("stageNav"),
+      roleSelect: document.getElementById("roleSelect"),
+      roleAreaSelect: document.getElementById("roleAreaSelect"),
+      roleLocationSelect: document.getElementById("roleLocationSelect"),
+      searchInput: document.getElementById("searchInput"),
+      sourceFilter: document.getElementById("sourceFilter"),
+      metrics: document.getElementById("metrics"),
+      stageMap: document.getElementById("stageMap"),
+      stageTitle: document.getElementById("stageTitle"),
+      playbookList: document.getElementById("playbookList"),
+      sectionTabs: document.getElementById("sectionTabs"),
+      viewToolbar: document.getElementById("viewToolbar"),
+      workspaceTitle: document.getElementById("workspaceTitle"),
+      workspaceDescription: document.getElementById("workspaceDescription"),
+      primaryView: document.getElementById("primaryView"),
+      candidateDetail: document.getElementById("candidateDetail"),
+      toast: document.getElementById("toast")
+    };
+
+    function init() {
+      loadSavedState();
+      roles.forEach(role => {
+        const opt = document.createElement("option");
+        opt.value = role.id;
+        opt.textContent = role.name;
+        els.roleSelect.appendChild(opt);
+      });
+      els.roleSelect.value = "ai-engineer";
+      syncRoleFields();
+      els.roleSelect.addEventListener("change", () => {
+        syncRoleFields();
+        render();
+      });
+      els.roleAreaSelect.addEventListener("change", updateSelectedRoleMeta);
+      els.roleLocationSelect.addEventListener("change", updateSelectedRoleMeta);
+      els.searchInput.addEventListener("input", render);
+      els.sourceFilter.addEventListener("change", render);
+      document.addEventListener("click", handlePageClick);
+      document.getElementById("addSynthetic").addEventListener("click", addSyntheticCandidate);
+      document.getElementById("resetDemo").addEventListener("click", resetDemoState);
+      render();
+    }
+
+    function handlePageClick(event) {
+      const sectionButton = event.target.closest("[data-section]");
+      if (sectionButton) {
+        const section = workspaceSections.find(item => item.id === sectionButton.dataset.section);
+        if (!section) return;
+        selectedSection = section.id;
+        selectedView = section.views[0].id;
+        render();
+        return;
+      }
+
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) {
+        selectedView = viewButton.dataset.view;
+        selectedSection = findSectionForView(selectedView).id;
+        render();
+      }
+    }
+
+    function filteredCandidates() {
+      const roleId = els.roleSelect.value;
+      const term = els.searchInput.value.trim().toLowerCase();
+      const source = els.sourceFilter.value;
+      return candidates.filter(c => {
+        const roleMatch = c.roleId === roleId;
+        const sourceMatch = source === "all" || c.source === source;
+        const text = `${c.first} ${c.last} ${c.title} ${c.company} ${c.signal} ${c.screen}`.toLowerCase();
+        return roleMatch && sourceMatch && (!term || text.includes(term));
+      });
+    }
+
+    function render() {
+      renderNav();
+      renderMetrics();
+      renderStageMap();
+      renderPlaybook();
+      renderWorkspaceNav();
+      renderPrimaryView();
+      renderCandidateDetail();
+    }
+
+    function findSectionForView(viewId) {
+      return workspaceSections.find(section => section.views.some(view => view.id === viewId)) || workspaceSections[0];
+    }
+
+    function renderWorkspaceNav() {
+      const activeSection = workspaceSections.find(section => section.id === selectedSection) || findSectionForView(selectedView);
+      selectedSection = activeSection.id;
+      if (!activeSection.views.some(view => view.id === selectedView)) {
+        selectedView = activeSection.views[0].id;
+      }
+      els.workspaceTitle.textContent = activeSection.label;
+      els.workspaceDescription.textContent = activeSection.description;
+      els.sectionTabs.querySelectorAll("[data-section]").forEach(button => {
+        button.classList.toggle("active", button.dataset.section === selectedSection);
+      });
+      els.viewToolbar.querySelectorAll("[data-view]").forEach(button => {
+        button.classList.toggle("active", button.dataset.view === selectedView);
+      });
+    }
+
+    function renderNav() {
+      els.stageNav.innerHTML = stages.map(stage => `
+        <button class="nav-button ${stage.id === selectedStage ? "active" : ""}" data-stage="${stage.id}">
+          <strong>${stage.label}</strong>
+          <span>${stage.summary}</span>
+        </button>
+      `).join("");
+      els.stageNav.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => selectStage(button.dataset.stage));
+      });
+    }
+
+    function renderMetrics() {
+      const all = filteredCandidates();
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const roleHealth = getRoleHealth(role);
+      const active = all.filter(c => !["offer"].includes(c.stage)).length;
+      const contacted = all.filter(c => c.outreachStatus !== "not sent").length;
+      const responded = all.filter(c => isResponse(c)).length;
+      const interviews = all.filter(c => c.stage === "interview").length;
+      const offers = all.filter(c => c.stage === "offer").length;
+      const responseRate = contacted ? `${Math.round((responded / contacted) * 100)}%` : "0%";
+      const metrics = [
+        ["Role Health", `${roleHealth.score}%`],
+        ["Active Pipeline", active],
+        ["Response Rate", responseRate],
+        ["Responses", responded],
+        ["Interviews", interviews],
+        ["Offers", offers]
+      ];
+      els.metrics.innerHTML = metrics.map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
+    }
+
+    function renderStageMap() {
+      const all = filteredCandidates();
+      els.stageMap.innerHTML = stages.map((stage, index) => {
+        const count = all.filter(c => c.stage === stage.id).length;
+        return `
+          <article class="stage-card ${stage.id === selectedStage ? "active" : ""}" data-stage="${stage.id}">
+            <div class="stage-top">
+              <div>
+                <h3>${stage.label}</h3>
+              </div>
+              <span class="stage-index">${index + 1}</span>
+            </div>
+            <div class="stage-count"><span>Candidates</span><strong>${count}</strong></div>
+          </article>
+        `;
+      }).join("");
+      els.stageMap.querySelectorAll(".stage-card").forEach(card => {
+        card.addEventListener("click", () => selectStage(card.dataset.stage));
+      });
+    }
+
+    function renderPlaybook() {
+      const stage = stages.find(s => s.id === selectedStage);
+      els.stageTitle.textContent = `${stage.label} Playbook`;
+      els.playbookList.innerHTML = playbooks[selectedStage].map(([title, body]) => `
+        <div class="playbook-item"><strong>${title}</strong><span>${body}</span></div>
+      `).join("");
+    }
+
+    function renderPrimaryView() {
+      if (selectedView === "dashboard") return renderDashboardView();
+      if (selectedView === "board") return renderPipelineBoard();
+      if (selectedView === "outreach") return renderOutreachQueue();
+      if (selectedView === "screen-workspace") return renderRecruiterScreenWorkspace();
+      if (selectedView === "interview-playbook") return renderInterviewPlaybook();
+      if (selectedView === "candidate-docs") return renderCandidateDocs();
+      if (selectedView === "hm-dashboard") return renderHiringManagerDashboard();
+      if (selectedView === "hiring-updates") return renderHiringTeamUpdates();
+      if (selectedView === "analytics") return renderAnalytics();
+      renderCandidateTable();
+    }
+
+    function renderDashboardView() {
+      const all = filteredCandidates();
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const roleHealth = getRoleHealth(role);
+      const sla = getSlaStatus(role);
+      const contacted = all.filter(c => c.outreachStatus !== "not sent").length;
+      const responded = all.filter(c => isResponse(c)).length;
+      const nextActions = [
+        [`${all.filter(c => c.stage === "sourcing").length} candidates to review`, "Move qualified profiles into outreach."],
+        [`${all.filter(c => c.stage === "outreach" && c.responseOutcome === "pending").length} awaiting response`, "Follow up or adjust messaging angle."],
+        [`${all.filter(c => c.stage === "screen").length} screens to complete`, "Capture recruiter-screen signal profile."],
+        [`${all.filter(c => c.stage === "interview").length} interview loops active`, "Collect evidence and prep debriefs."],
+        [`${roleHealth.missing.length} enablement gaps`, roleHealth.missing.length ? `Missing: ${roleHealth.missing.join(", ")}.` : "All core playbook artifacts are attached."],
+        [`${role.blockers.length} active blockers`, role.blockers.length ? role.blockers.join(" | ") : "No Talent Ops blockers logged."]
+      ];
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Role Title</span><strong>${role.name}</strong></div>
+          <div class="insight-card"><span>Role Area</span><strong>${role.area}</strong></div>
+          <div class="insight-card"><span>Location</span><strong>${role.location}</strong></div>
+          <div class="insight-card"><span>Priority</span><strong>${role.priority}</strong></div>
+        </div>
+        <div class="page-card-grid">
+          <article class="page-card">
+            <span>For recruiters</span>
+            <strong>Work the pipeline</strong>
+            <p>Review candidates by stage, move qualified profiles, and keep the active search organized.</p>
+            <button class="ghost-action" data-view="board">Open Pipeline</button>
+          </article>
+          <article class="page-card">
+            <span>For outreach</span>
+            <strong>Send warmer messages</strong>
+            <p>Review personalized email/InMail drafts and track response outcomes.</p>
+            <button class="ghost-action" data-view="outreach">Open Outreach</button>
+          </article>
+          <article class="page-card">
+            <span>For candidate experience</span>
+            <strong>Prep the process</strong>
+            <p>Use interview playbooks and candidate-facing guides to make the process clearer.</p>
+            <button class="ghost-action" data-view="candidate-docs">Open Candidate Docs</button>
+          </article>
+          <article class="page-card">
+            <span>For hiring teams</span>
+            <strong>Make decisions faster</strong>
+            <p>Give hiring managers decision-safe summaries, blockers, and twice-weekly updates.</p>
+            <button class="ghost-action" data-view="hm-dashboard">Open HM Dashboard</button>
+          </article>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>Role Health: ${roleHealth.score}%</strong>
+            <span class="badge ${roleHealth.score >= 80 ? "" : "risk"}">${roleHealth.label}</span>
+            <div class="health-meter"><span style="width:${roleHealth.score}%"></span></div>
+            <p style="color: var(--muted); font-size: 14px; line-height: 1.4;">${roleHealth.missing.length ? `Missing: ${roleHealth.missing.slice(0, 3).join(", ")}.` : "Core playbook artifacts are attached."}</p>
+          </div>
+          <div class="health-card">
+            <strong>Pipeline Signal</strong>
+            <div class="check-row"><span class="check-dot done">✓</span>${all.length} candidates in this role workspace.</div>
+            <div class="check-row"><span class="check-dot done">✓</span>${responded}/${contacted || 0} contacted candidates have responded.</div>
+          </div>
+          <div class="health-card">
+            <strong>Hiring Team Watch</strong>
+            ${sla.slice(0, 2).map(item => `<div class="check-row"><span class="check-dot ${item.ok ? "done" : ""}">${item.ok ? "✓" : "!"}</span>${item.label}</div>`).join("")}
+            ${(role.blockers.length ? role.blockers.slice(0, 1) : ["No active HM blockers."]).map(blocker => `<div class="check-row"><span class="check-dot ${role.blockers.length ? "" : "done"}">${role.blockers.length ? "!" : "✓"}</span>${blocker}</div>`).join("")}
+          </div>
+        </div>
+        <div class="playbook-list">
+          <div class="playbook-item"><strong>Next Best Actions</strong><span>Use this area like a team homepage. The cards above route to the right recruiting page, and the action list below shows what needs attention now.</span></div>
+          ${nextActions.map(([title, body]) => `<div class="playbook-item"><strong>${title}</strong><span>${body}</span></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderPipelineBoard() {
+      const all = filteredCandidates();
+      els.primaryView.innerHTML = `
+        <div class="board-grid">
+          ${stages.map(stage => {
+            const rows = all.filter(c => c.stage === stage.id);
+            return `
+              <section class="board-column">
+                <h4>${stage.label}<span class="badge">${rows.length}</span></h4>
+                ${rows.map(c => `
+                  <article class="candidate-card" data-candidate="${c.id}">
+                    <strong>${c.first} ${c.last}</strong>
+                    <small>${c.title} at ${c.company}</small>
+                    <div class="mini-row">
+                      <span class="badge source">${sourceLabel(c.source)}</span>
+                      <span class="badge ${isResponse(c) ? "" : "risk"}">${responseLabel(c.responseOutcome)}</span>
+                    </div>
+                    <small>${c.signal}</small>
+                    <div class="mini-row">
+                      <button class="ghost-action" data-move-back="${c.id}">Back</button>
+                      <button class="primary-action" data-move="${c.id}">Next</button>
+                    </div>
+                  </article>
+                `).join("") || `<div class="playbook-item"><span>No candidates here yet.</span></div>`}
+              </section>
+            `;
+          }).join("")}
+        </div>
+      `;
+      bindCandidateRows();
+      els.primaryView.querySelectorAll("[data-move-back]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          moveCandidate(button.dataset.moveBack, -1);
+        });
+      });
+    }
+
+    function renderCandidateTable() {
+      const rows = filteredCandidates().filter(c => selectedStage ? c.stage === selectedStage : true);
+      els.primaryView.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Candidate</th><th>Company</th><th>Stage</th><th>Signal</th><th>Source</th><th>Response</th><th>Move</th></tr></thead>
+            <tbody>${rows.map(c => `
+              <tr data-candidate="${c.id}">
+                <td><strong>${c.first} ${c.last}</strong><br><span style="color: var(--muted)">${c.title}</span></td>
+                <td>${c.company}<br><span style="color: var(--muted)">${c.location}</span></td>
+                <td><span class="badge">${stageLabel(c.stage)}</span></td>
+                <td>${c.signal}</td>
+                <td><span class="badge source">${sourceLabel(c.source)}</span></td>
+                <td><span class="badge ${isResponse(c) ? "" : "risk"}">${responseLabel(c.responseOutcome)}</span></td>
+                <td><button class="ghost-action" data-move="${c.id}">Advance</button></td>
+              </tr>`).join("") || `<tr><td colspan="7">No candidates in this stage for the current filters.</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+      bindCandidateRows();
+    }
+
+    function renderOutreachQueue() {
+      const rows = filteredCandidates().filter(c => ["outreach", "screen"].includes(c.stage));
+      els.primaryView.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Candidate</th><th>Personalization Nugget</th><th>Email / InMail Draft</th><th>Response Tracking</th><th>Approval</th></tr></thead>
+            <tbody>${rows.map(c => `
+              <tr data-candidate="${c.id}">
+                <td><strong>${c.first} ${c.last}</strong><br><span class="badge source">${sourceLabel(c.source)}</span></td>
+                <td>${c.signal}</td>
+                <td><div class="draft-box">${c.draft}</div></td>
+                <td>
+                  <span class="badge source">${c.channel}</span><br>
+                  <select style="margin-top:10px;min-width:150px" data-outcome="${c.id}">
+                    ${responseOptions(c.responseOutcome)}
+                  </select>
+                </td>
+                <td><button class="primary-action" data-approve="${c.id}">Approve Draft</button></td>
+              </tr>`).join("") || `<tr><td colspan="5">No outreach-ready candidates for this filter.</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+      bindCandidateRows();
+      els.primaryView.querySelectorAll("[data-approve]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          showToast("Draft approved for recruiter review queue. Sending remains human-controlled.");
+        });
+      });
+      els.primaryView.querySelectorAll("[data-outcome]").forEach(select => {
+        select.addEventListener("change", event => {
+          event.stopPropagation();
+          updateResponseOutcome(select.dataset.outcome, select.value);
+        });
+      });
+    }
+
+    function renderRecruiterScreenWorkspace() {
+      const candidate = candidates.find(c => c.id === selectedCandidateId) || filteredCandidates()[0];
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      if (!candidate) {
+        els.primaryView.innerHTML = `<div class="playbook-item"><span>No candidate selected for recruiter screen.</span></div>`;
+        return;
+      }
+      const questions = getScreenQuestions(role.area);
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Candidate</span><strong>${candidate.first} ${candidate.last}</strong></div>
+          <div class="insight-card"><span>Role Area</span><strong>${role.area}</strong></div>
+          <div class="insight-card"><span>Location</span><strong>${role.location}</strong></div>
+          <div class="insight-card"><span>Current Stage</span><strong>${stageLabel(candidate.stage)}</strong></div>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>Recruiter Screen Capture</strong>
+            <div class="field"><label>Motivators</label><textarea data-screen-field="motivators" placeholder="Why are they looking? What would make them move?">${candidate.motivators || ""}</textarea></div>
+            <div class="field"><label>Scope / Ownership</label><textarea data-screen-field="scope" placeholder="What do they own end to end? Where do they need guidance?">${candidate.scope || ""}</textarea></div>
+            <div class="field"><label>Logistics</label><textarea data-screen-field="logistics" placeholder="Location, comp, timing, visa, availability.">${candidate.logistics || ""}</textarea></div>
+            <button class="primary-action" style="margin-top:12px" data-save-screen="${candidate.id}">Save Screen Notes</button>
+          </div>
+          <div class="health-card">
+            <strong>Signal Checklist</strong>
+            ${["Motivation clear", "Location workable", "Level signal captured", "Technical depth validated", "Candidate questions answered", "Next step confirmed"].map((item, index) => `
+              <label class="check-row"><input type="checkbox" data-screen-check="${candidate.id}:${index}" ${candidate.screenChecks?.[index] ? "checked" : ""}> ${item}</label>
+            `).join("")}
+          </div>
+          <div class="health-card">
+            <strong>Democratized Screen Guide</strong>
+            <div class="checklist">${questions.map(q => `<div class="check-row"><span class="check-dot done">?</span>${q}</div>`).join("")}</div>
+          </div>
+        </div>
+        <div class="playbook-list">
+          <div class="playbook-item"><strong>Screen Output Standard</strong><span>Every recruiter should leave the screen with the same decision-quality artifact: motivation, logistics, technical signal, risk, recommendation, and next step.</span></div>
+          <div class="playbook-item"><strong>Pass To HM Format</strong><span>${candidate.first} appears strongest in ${candidate.signal.toLowerCase()} Open question: validate level and role-specific depth before advancing too far.</span></div>
+        </div>
+      `;
+      els.primaryView.querySelectorAll("[data-save-screen]").forEach(button => {
+        button.addEventListener("click", () => saveScreenWorkspace(candidate.id));
+      });
+      els.primaryView.querySelectorAll("[data-screen-check]").forEach(input => {
+        input.addEventListener("change", () => {
+          const [id, rawIndex] = input.dataset.screenCheck.split(":");
+          const c = candidates.find(row => row.id === id);
+          c.screenChecks ||= [];
+          c.screenChecks[Number(rawIndex)] = input.checked;
+          saveState();
+          renderCandidateDetail();
+        });
+      });
+    }
+
+    function renderInterviewPlaybook() {
+      const candidate = candidates.find(c => c.id === selectedCandidateId) || filteredCandidates()[0];
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      if (!candidate) {
+        els.primaryView.innerHTML = `<div class="playbook-item"><span>No candidate selected for interview playbook.</span></div>`;
+        return;
+      }
+      const probes = getInterviewProbes(role.area);
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Candidate</span><strong>${candidate.first} ${candidate.last}</strong></div>
+          <div class="insight-card"><span>Interview Focus</span><strong>${role.area}</strong></div>
+          <div class="insight-card"><span>Evidence Source</span><strong>${sourceLabel(candidate.source)}</strong></div>
+          <div class="insight-card"><span>Confidence</span><strong>${candidate.score >= 4.5 ? "High" : "Medium"}</strong></div>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>Interviewer Brief</strong>
+            <div class="playbook-item"><strong>Fast Summary</strong><span>${candidate.first} shows ${candidate.signal.toLowerCase()} Probe whether the evidence is strong enough for ${role.name} and whether scope matches the expected level.</span></div>
+            <div class="playbook-item"><strong>Candidate Experience Note</strong><span>Explain the role, interview focus, and evaluation criteria clearly. Strong recruiting enablement means candidates are never guessing what the process is testing.</span></div>
+          </div>
+          <div class="health-card">
+            <strong>What To Probe</strong>
+            <div class="checklist">${probes.map(probe => `<div class="check-row"><span class="check-dot done">?</span>${probe}</div>`).join("")}</div>
+          </div>
+          <div class="health-card">
+            <strong>Evidence Standard</strong>
+            <div class="checklist">
+              <div class="check-row"><span class="check-dot done">✓</span>Observed behavior beats polished narrative.</div>
+              <div class="check-row"><span class="check-dot done">✓</span>Strong evidence is tied to role outcomes.</div>
+              <div class="check-row"><span class="check-dot done">✓</span>Risks are behavioral, not vibes-based.</div>
+              <div class="check-row"><span class="check-dot done">✓</span>Panel disagreement is preserved.</div>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Interview Area</th><th>Strong Evidence</th><th>Red Flag</th><th>Owner</th></tr></thead>
+            <tbody>
+              ${getInterviewLoop(role.area).map(row => `
+                <tr><td>${row.area}</td><td>${row.strong}</td><td>${row.risk}</td><td>${row.owner}</td></tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCandidateDocs() {
+      const candidate = candidates.find(c => c.id === selectedCandidateId) || filteredCandidates()[0];
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const candidateName = candidate ? `${candidate.first} ${candidate.last}` : "Selected Candidate";
+      const rolePitch = getCandidateDocPitch(role.area);
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Candidate</span><strong>${candidateName}</strong></div>
+          <div class="insight-card"><span>Role</span><strong>${role.name}</strong></div>
+          <div class="insight-card"><span>Location</span><strong>${role.location}</strong></div>
+          <div class="insight-card"><span>Doc Trigger</span><strong>${candidate && isResponse(candidate) ? "Send Prep" : "Ready When Warm"}</strong></div>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>Candidate Guide</strong>
+            <p>Use after interest or recruiter-screen booking. Covers company context, team scope, role outcomes, process, logistics, and recruiter contact.</p>
+            <div class="playbook-item"><strong>Role-specific angle</strong><span>${rolePitch.guide}</span></div>
+            <span class="badge source">docs/candidate-facing/candidate-guide-template.md</span>
+          </div>
+          <div class="health-card">
+            <strong>Interview Prep Guide</strong>
+            <p>Use once interviews are confirmed. Explains the loop, focus areas, preparation guidance, and evidence standard.</p>
+            <div class="playbook-item"><strong>Candidate prep standard</strong><span>${rolePitch.prep}</span></div>
+            <span class="badge source">docs/candidate-facing/interview-prep-guide-template.md</span>
+          </div>
+          <div class="health-card">
+            <strong>Process + Values Guide</strong>
+            <p>Use before panel interviews or when values and working style are central to the hiring decision.</p>
+            <div class="playbook-item"><strong>Values translation</strong><span>Make values observable: community/customer impact, long-term thinking, ownership, and bias to action.</span></div>
+            <span class="badge source">docs/candidate-facing/process-and-values-guide-template.md</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Document</th><th>When To Send</th><th>Candidate Question It Answers</th><th>Recruiter Quality Check</th></tr></thead>
+            <tbody>
+              <tr><td>Candidate Guide</td><td>After response or screen booking</td><td>What is this company, team, role, and process?</td><td>Specific role outcomes, accurate timeline, no confidential details.</td></tr>
+              <tr><td>Interview Prep Guide</td><td>After interview loop is scheduled</td><td>What will each interview assess and how should I prepare?</td><td>Clear focus areas, fair prep guidance, no leaked answers.</td></tr>
+              <tr><td>Process + Values Guide</td><td>Before panel or final loop</td><td>How will working style and values be evaluated?</td><td>Values translated into evidence, not slogans.</td></tr>
+              <tr><td>Follow-up Recap</td><td>After recruiter screen</td><td>What did we discuss and what happens next?</td><td>Motivators, logistics, open questions, next step, timeline.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="playbook-list">
+          <div class="playbook-item"><strong>Candidate-Facing Rule</strong><span>These materials should make the process feel transparent without exposing private internal notes, interview answers, or other candidates' data.</span></div>
+          <div class="playbook-item"><strong>Democratize Recruiting</strong><span>A newer recruiter should be able to send the same quality candidate prep as a senior talent partner by using clear templates, role-specific evidence standards, and trigger points.</span></div>
+        </div>
+      `;
+    }
+
+    function renderHiringManagerDashboard() {
+      const all = filteredCandidates();
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const hm = getHiringManagerSnapshot(role, all);
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Hiring Manager</span><strong>${role.hiringManager}</strong></div>
+          <div class="insight-card"><span>Role</span><strong>${role.name}</strong></div>
+          <div class="insight-card"><span>Update Cadence</span><strong>${role.hmUpdateCadence}</strong></div>
+          <div class="insight-card"><span>Decision Owner</span><strong>${role.decisionOwner}</strong></div>
+        </div>
+        <div class="insight-grid">
+          <div class="insight-card"><span>Awaiting HM Decision</span><strong>${hm.awaitingDecision.length}</strong></div>
+          <div class="insight-card"><span>Feedback SLA Risk</span><strong>${hm.feedbackRisk.length}</strong></div>
+          <div class="insight-card"><span>Ready For Interview</span><strong>${hm.readyForInterview.length}</strong></div>
+          <div class="insight-card"><span>Offer / Close Risks</span><strong>${hm.offerCloseRisks.length}</strong></div>
+          <div class="insight-card"><span>Urgent Async</span><strong>${hm.urgent.length}</strong></div>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>Decisions Needed</strong>
+            <div class="playbook-item"><strong>${role.decisionNeeded}</strong><span>Owner: ${role.decisionOwner} | Due: ${role.decisionDue}</span></div>
+            ${hm.awaitingDecision.map(c => `<div class="check-row"><span class="check-dot ${c.decisionUrgency === "urgent" ? "" : "done"}">${c.decisionUrgency === "urgent" ? "!" : "✓"}</span>${c.first} ${c.last}: ${c.hmRecommendation}</div>`).join("") || `<div class="check-row"><span class="check-dot done">✓</span>No candidate decisions blocked.</div>`}
+          </div>
+          <div class="health-card">
+            <strong>Interview + Feedback Health</strong>
+            ${hm.feedbackRisk.map(item => `<div class="check-row"><span class="check-dot">!</span>${item}</div>`).join("") || `<div class="check-row"><span class="check-dot done">✓</span>Feedback and interview SLAs are within target.</div>`}
+          </div>
+          <div class="health-card">
+            <strong>Offer / Close Risks</strong>
+            ${hm.offerCloseRisks.map(c => `<div class="check-row"><span class="check-dot ${c.decisionUrgency === "urgent" ? "" : "done"}">${c.decisionUrgency === "urgent" ? "!" : "✓"}</span>${c.first} ${c.last}: ${c.riskSignal}</div>`).join("") || `<div class="check-row"><span class="check-dot done">✓</span>No active offer or close risks for this role.</div>`}
+          </div>
+          <div class="health-card">
+            <strong>Urgent Async Criteria</strong>
+            <div class="checklist">
+              <div class="check-row"><span class="check-dot done">✓</span>Candidate, offer, feedback, comp, or interview blocker.</div>
+              <div class="check-row"><span class="check-dot done">✓</span>Requires action within 24 hours.</div>
+              <div class="check-row"><span class="check-dot done">✓</span>Includes owner, deadline, and recruiter recommendation.</div>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Candidate</th><th>Stage</th><th>Decision-Safe Summary</th><th>Evidence</th><th>Risk / Open Question</th><th>Next Action</th><th>Owner / Due</th></tr></thead>
+            <tbody>${hm.candidateRows.map(c => `
+              <tr data-candidate="${c.id}">
+                <td><strong>${c.first} ${c.last}</strong><br><span style="color: var(--muted)">${c.title}</span></td>
+                <td><span class="badge">${stageLabel(c.stage)}</span><br><span class="badge ${c.decisionUrgency === "urgent" ? "risk" : "source"}">${c.decisionStatus}</span></td>
+                <td>${c.hmSummary}</td>
+                <td>${c.strongestEvidence}</td>
+                <td><strong>Risk:</strong> ${c.riskSignal}<br><strong>Open:</strong> ${c.openQuestion}</td>
+                <td>${c.hmRecommendation}</td>
+                <td>${c.decisionOwner}<br><span style="color: var(--muted)">${c.decisionDue}</span></td>
+              </tr>`).join("") || `<tr><td colspan="7">No HM-ready candidate summaries for this role.</td></tr>`}</tbody>
+          </table>
+        </div>
+        <div class="playbook-list">
+          <div class="playbook-item"><strong>Decision-Safe Boundary</strong><span>This HM view intentionally excludes recruiter-only notes, sensitive logistics, raw screen notes, and draft outreach. It shows evidence, risks, open questions, owners, and next actions.</span></div>
+        </div>
+      `;
+      bindCandidateRows();
+    }
+
+    function renderHiringTeamUpdates() {
+      const all = filteredCandidates();
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const hm = getHiringManagerSnapshot(role, all);
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Cadence</span><strong>Tue / Fri</strong></div>
+          <div class="insight-card"><span>Primary Channel</span><strong>Slack / Email</strong></div>
+          <div class="insight-card"><span>Urgent Rule</span><strong>24h blocker</strong></div>
+          <div class="insight-card"><span>Hiring Manager</span><strong>${role.hiringManager}</strong></div>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>Tuesday Hiring Update</strong>
+            <p>Use early week to set priorities, decisions, blockers, and interview-plan risk.</p>
+            <div class="draft-box">${buildHiringTeamBrief("tuesday", role, hm)}</div>
+          </div>
+          <div class="health-card">
+            <strong>Friday Hiring Update</strong>
+            <p>Use end of week to summarize movement, decisions, risks, and next-week actions.</p>
+            <div class="draft-box">${buildHiringTeamBrief("friday", role, hm)}</div>
+          </div>
+          <div class="health-card">
+            <strong>Urgent Async Update</strong>
+            <p>Send outside cadence only when a decision blocker requires action within 24 hours.</p>
+            <div class="draft-box">${buildUrgentAsyncBrief(role, hm)}</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Update Type</th><th>When It Sends</th><th>Included</th><th>Do Not Include</th></tr></thead>
+            <tbody>
+              <tr><td>Tuesday</td><td>Twice-weekly cadence</td><td>Priorities, decisions needed, blockers, interview-plan risks.</td><td>Raw screen notes or every recruiter activity.</td></tr>
+              <tr><td>Friday</td><td>Twice-weekly cadence</td><td>Movement, decisions made, risks, next-week owner actions.</td><td>Unfiltered candidate notes or private logistics.</td></tr>
+              <tr><td>Urgent Async</td><td>Only if action is needed within 24h</td><td>What changed, why now, decision needed, owner, deadline, recommendation.</td><td>FYIs that can wait for Tue/Fri.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderAnalytics() {
+      const all = filteredCandidates();
+      const total = all.length || 1;
+      const contacted = all.filter(c => c.outreachStatus !== "not sent").length;
+      const responded = all.filter(c => isResponse(c)).length;
+      const interested = all.filter(c => c.responseOutcome === "interested").length;
+      const noResponse = all.filter(c => c.responseOutcome === "pending").length;
+      const emailResponses = all.filter(c => c.channel === "Email" && isResponse(c)).length;
+      const inmailResponses = all.filter(c => c.channel === "InMail" && isResponse(c)).length;
+      const sourceBreakdown = ["linkedin", "screen", "mixed"].map(source => {
+        const sourceRows = all.filter(c => c.source === source);
+        const sourceResponses = sourceRows.filter(c => isResponse(c)).length;
+        return `<div class="playbook-item"><strong>${sourceLabel(source)}: ${sourceResponses}/${sourceRows.length}</strong><span>Responses from this personalization source</span></div>`;
+      }).join("");
+      const stageBars = stages.map(stage => {
+        const count = all.filter(c => c.stage === stage.id).length;
+        const pct = Math.round((count / total) * 100);
+        return `<div class="playbook-item"><strong>${stage.label}: ${count}</strong><span>${pct}% of filtered role workspace</span><div style="height:10px;background:rgba(31,37,34,.08);border-radius:999px;margin-top:10px;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--moss-dark)"></div></div></div>`;
+      }).join("");
+      els.primaryView.innerHTML = `
+        <div class="insight-grid">
+          <div class="insight-card"><span>Contacted</span><strong>${contacted}</strong></div>
+          <div class="insight-card"><span>Responded</span><strong>${responded}</strong></div>
+          <div class="insight-card"><span>Interested</span><strong>${interested}</strong></div>
+          <div class="insight-card"><span>No Response Yet</span><strong>${noResponse}</strong></div>
+          <div class="insight-card"><span>Email Responses</span><strong>${emailResponses}</strong></div>
+          <div class="insight-card"><span>InMail Responses</span><strong>${inmailResponses}</strong></div>
+        </div>
+        <div class="playbook-list">
+          <div class="playbook-item"><strong>Company Value Signal</strong><span>Track which outreach channels, personalization sources, and role areas create real replies. This turns recruiter activity into evidence about market traction and candidate motivation.</span></div>
+          ${sourceBreakdown}
+          ${stageBars}
+        </div>
+      `;
+    }
+
+    function bindCandidateRows() {
+      els.primaryView.querySelectorAll("[data-candidate]").forEach(row => {
+        row.addEventListener("click", () => {
+          selectedCandidateId = row.dataset.candidate;
+          renderCandidateDetail();
+        });
+      });
+      els.primaryView.querySelectorAll("[data-move]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          advanceCandidate(button.dataset.move);
+        });
+      });
+    }
+
+    function renderCandidateDetail() {
+      const candidate = candidates.find(c => c.id === selectedCandidateId) || filteredCandidates()[0];
+      if (!candidate) {
+        els.candidateDetail.innerHTML = `<p style="color: var(--muted)">Select a candidate to inspect signals, screen notes, and draft copy.</p>`;
+        return;
+      }
+      selectedCandidateId = candidate.id;
+      els.candidateDetail.innerHTML = `
+        <div class="detail-header">
+          <h3>${candidate.first} ${candidate.last}</h3>
+          <p>${candidate.title} at ${candidate.company}</p>
+        </div>
+        <div class="signal-card"><h4>Personalization Nugget</h4><p>${candidate.signal}</p></div>
+        <div class="signal-card"><h4>Recruiter Screen Signal</h4><p>${candidate.screen}</p></div>
+        <div class="signal-card"><h4>Outreach Response</h4><p><span class="badge source">${candidate.channel}</span> <span class="badge ${isResponse(candidate) ? "" : "risk"}">${responseLabel(candidate.responseOutcome)}</span></p></div>
+        <div class="signal-card"><h4>Evidence Source</h4><p><span class="badge source">${sourceLabel(candidate.source)}</span> <span class="badge ${candidate.risk === "medium" ? "risk" : ""}">${candidate.risk} risk</span></p></div>
+        <div class="signal-card"><h4>Draft / Next Angle</h4><div class="draft-box">${candidate.draft}</div></div>
+        <div class="split-actions">
+          <button class="primary-action" onclick="advanceCandidate('${candidate.id}')">Advance Stage</button>
+          <button class="ghost-action" onclick="showToast('Regenerated with the same source-label guardrails.')">Regenerate Draft</button>
+        </div>
+      `;
+    }
+
+    function selectStage(stageId) {
+      selectedStage = stageId;
+      render();
+    }
+
+    function advanceCandidate(id) {
+      moveCandidate(id, 1);
+    }
+
+    function moveCandidate(id, direction) {
+      const candidate = candidates.find(c => c.id === id);
+      const current = stages.findIndex(s => s.id === candidate.stage);
+      candidate.stage = stages[Math.max(0, Math.min(current + direction, stages.length - 1))].id;
+      selectedStage = candidate.stage;
+      selectedCandidateId = candidate.id;
+      showToast(`${candidate.first} moved to ${stageLabel(candidate.stage)}.`);
+      saveState();
+      render();
+    }
+
+    function updateResponseOutcome(id, outcome) {
+      const candidate = candidates.find(c => c.id === id);
+      candidate.responseOutcome = outcome;
+      candidate.responseStatus = isResponse(candidate) ? "responded" : outcome === "pending" ? "no response yet" : outcome;
+      candidate.outreachStatus = candidate.responseStatus === "not contacted" ? "not sent" : isResponse(candidate) ? "responded" : "sent";
+      if (outcome === "interested" && candidate.stage === "outreach") candidate.stage = "screen";
+      selectedCandidateId = candidate.id;
+      showToast(`${candidate.first} updated to ${responseLabel(outcome)}. Response data now strengthens outreach reporting.`);
+      saveState();
+      render();
+    }
+
+    function addSyntheticCandidate() {
+      const names = [["Nora", "Singh"], ["Elliot", "Kim"], ["Priya", "Shah"], ["Mateo", "Lee"]];
+      const pick = names[Math.floor(Math.random() * names.length)];
+      const id = `c${Date.now()}`;
+      candidates.push({
+        id, first: pick[0], last: pick[1], title: "Senior AI Engineer", company: "Synthetic Co", location: "New York", roleId: els.roleSelect.value, stage: selectedStage, score: 4.1, source: "linkedin", risk: "low", channel: "Email", outreachStatus: "not sent", responseStatus: "not contacted", responseOutcome: "not contacted",
+        signal: "Synthetic LinkedIn signal: applied AI systems experience with evidence that needs recruiter review.",
+        screen: "Not screened yet. Add recruiter-screen data after first conversation.",
+        draft: `Hi ${pick[0]},\n\nI noticed your applied AI background and wanted to reach out about a role that needs production-minded engineering, not prototype-only work.\n\nWorth a quick intro?`,
+        hmSummary: "Synthetic candidate is not HM-ready until recruiter validates response and role fit.",
+        strongestEvidence: "Applied AI systems signal requires recruiter review.",
+        riskSignal: "Synthetic profile has no validated candidate motivation or logistics.",
+        openQuestion: "Should this candidate be advanced after recruiter screen?",
+        hmRecommendation: "No HM action until recruiter screen is complete.",
+        decisionStatus: "No HM action",
+        decisionDue: "Next cadence",
+        decisionUrgency: "normal",
+        decisionOwner: "Recruiter"
+      });
+      selectedCandidateId = id;
+      showToast("Synthetic candidate added. No private data was used.");
+      saveState();
+      render();
+    }
+
+    function stageLabel(id) {
+      return stages.find(s => s.id === id)?.label || id;
+    }
+
+    function sourceLabel(source) {
+      return { linkedin: "LinkedIn", screen: "Recruiter screen", mixed: "Mixed" }[source] || source;
+    }
+
+    function isResponse(candidate) {
+      return ["interested", "nurture", "declined"].includes(candidate.responseOutcome);
+    }
+
+    function isHmDecisionCandidate(candidate) {
+      return !["No HM action", "No HM action needed"].includes(candidate.decisionStatus || "");
+    }
+
+    function getHiringManagerSnapshot(role, rows) {
+      const candidateRows = rows.filter(isHmDecisionCandidate);
+      const awaitingDecision = candidateRows.filter(c => ["Needs HM review", "Scorecard decision needed", "Close support needed"].includes(c.decisionStatus));
+      const feedbackRisk = [];
+      if ((role.slas?.feedbackHours ?? 0) > 36) feedbackRisk.push(`Feedback lag is ${role.slas.feedbackHours}h; target is under 36h.`);
+      if ((role.slas?.hmReviewHours ?? 0) > 24) feedbackRisk.push(`HM review lag is ${role.slas.hmReviewHours}h; target is under 24h.`);
+      role.blockers?.forEach(blocker => {
+        if (/feedback|interview|scorecard|debrief/i.test(blocker)) feedbackRisk.push(blocker);
+      });
+      const readyForInterview = rows.filter(c => c.stage === "screen" && c.responseOutcome === "interested");
+      const offerCloseRisks = candidateRows.filter(c => c.stage === "offer" || /offer|close|competing|compensation/i.test(`${c.decisionStatus} ${c.riskSignal} ${c.hmRecommendation}`));
+      const urgent = candidateRows.filter(c => c.decisionUrgency === "urgent");
+      return {
+        candidateRows,
+        awaitingDecision,
+        feedbackRisk,
+        readyForInterview,
+        offerCloseRisks,
+        urgent,
+        activeBlockers: [...(role.urgentBlockers || []), ...(role.blockers || [])]
+      };
+    }
+
+    function buildHiringTeamBrief(type, role, hm) {
+      const isTuesday = type === "tuesday";
+      const movement = hm.candidateRows.map(c => `${c.first} ${c.last}: ${stageLabel(c.stage)} - ${c.decisionStatus}`).join("\n") || "No HM-ready candidate movement this period.";
+      const decisions = hm.awaitingDecision.map(c => `- ${c.first} ${c.last}: ${c.hmRecommendation} Owner: ${c.decisionOwner}. Due: ${c.decisionDue}.`).join("\n") || "- No candidate decisions blocked.";
+      const risks = [...hm.activeBlockers, ...hm.feedbackRisk].filter(Boolean).map(item => `- ${item}`).join("\n") || "- No urgent hiring-team blockers.";
+      const ownerActions = hm.candidateRows.map(c => `- ${c.decisionOwner}: ${c.hmRecommendation}`).join("\n") || `- ${role.decisionOwner}: ${role.decisionNeeded}`;
+      return `${isTuesday ? "Tuesday" : "Friday"} Hiring Team Update: ${role.name}
+
+Headline
+${isTuesday ? `This week's priority is ${role.decisionNeeded}` : `${role.name} closes the week with ${hm.candidateRows.length} HM-visible candidate summaries and ${hm.urgent.length} urgent blocker(s).`}
+
+Decisions Needed
+${decisions}
+
+Candidate Movement
+${movement}
+
+Risks / Blockers
+${risks}
+
+Owner Actions
+${ownerActions}
+
+Next Update Timing
+${isTuesday ? "Next standard update: Friday. Urgent async only if a decision blocker needs action within 24 hours." : "Next standard update: Tuesday. Urgent async only if a decision blocker needs action within 24 hours."}`;
+    }
+
+    function buildUrgentAsyncBrief(role, hm) {
+      if (!hm.urgent.length && !(role.urgentBlockers || []).length) {
+        return `No urgent async update needed for ${role.name}.
+
+Rule: do not break cadence unless a candidate, offer, feedback, compensation, or interview blocker needs action within 24 hours.
+
+Next standard update: ${role.hmUpdateCadence}.`;
+      }
+      const candidate = hm.urgent[0];
+      const blocker = candidate ? candidate.openQuestion : role.urgentBlockers[0];
+      return `Urgent Hiring Async: ${role.name}
+
+What changed
+${candidate ? `${candidate.first} ${candidate.last} now needs a hiring-manager decision.` : blocker}
+
+Why it matters now
+This is blocking candidate movement or search quality within the next 24 hours.
+
+Decision needed
+${candidate ? candidate.hmRecommendation : role.decisionNeeded}
+
+Owner
+${candidate ? candidate.decisionOwner : role.decisionOwner}
+
+Deadline
+${candidate ? candidate.decisionDue : role.decisionDue}
+
+Recruiter recommendation
+${candidate ? candidate.hmRecommendation : role.decisionNeeded}`;
+    }
+
+    function responseLabel(outcome) {
+      return {
+        "not contacted": "not contacted",
+        pending: "no response yet",
+        interested: "interested",
+        nurture: "nurture",
+        declined: "declined"
+      }[outcome] || outcome;
+    }
+
+    function responseOptions(selected) {
+      return ["not contacted", "pending", "interested", "nurture", "declined"].map(value => (
+        `<option value="${value}" ${value === selected ? "selected" : ""}>${responseLabel(value)}</option>`
+      )).join("");
+    }
+
+    function saveScreenWorkspace(id) {
+      const candidate = candidates.find(c => c.id === id);
+      els.primaryView.querySelectorAll("[data-screen-field]").forEach(field => {
+        candidate[field.dataset.screenField] = field.value.trim();
+      });
+      candidate.screen = [
+        candidate.scope ? `Scope: ${candidate.scope}` : "",
+        candidate.motivators ? `Motivators: ${candidate.motivators}` : "",
+        candidate.logistics ? `Logistics: ${candidate.logistics}` : ""
+      ].filter(Boolean).join(" | ") || candidate.screen;
+      if (candidate.stage === "screen") selectedStage = "screen";
+      saveState();
+      renderCandidateDetail();
+      showToast("Recruiter screen notes saved as structured candidate signal.");
+    }
+
+    function getScreenQuestions(roleArea) {
+      const common = [
+        "What would make this move worth considering?",
+        "What constraints should we know before moving forward?",
+        "What would make you decline this process?"
+      ];
+      const byArea = {
+        "AI Engineer": [
+          "Have you shipped LLM, GenAI, or automation systems into production?",
+          "How do you translate technical tradeoffs to business stakeholders?",
+          "Where have you owned an ambiguous problem end to end?"
+        ],
+        "ML Engineer": [
+          "Are you responsible for model design, prototyping, deployment, and productionization?",
+          "What ML domains do you work in most often?",
+          "How much of your work is applied development versus research?"
+        ],
+        "Software Engineer": [
+          "What is your strongest area of the stack?",
+          "Describe a recent architecture decision you drove.",
+          "Do you build APIs, distributed systems, or product-facing features?"
+        ],
+        "Forward Deployed Engineer": [
+          "How comfortable are you working directly with customers or enterprise stakeholders?",
+          "Describe a time you turned an ambiguous customer problem into a shipped system.",
+          "What balance of product, engineering, and stakeholder work energizes you?"
+        ],
+        "Product Manager": [
+          "How do you prioritize ambiguous product bets?",
+          "What customer evidence changes your roadmap decisions?",
+          "How do you partner with engineering on tradeoffs?"
+        ]
+      };
+      return [...(byArea[roleArea] || byArea["Software Engineer"]), ...common];
+    }
+
+    function getInterviewProbes(roleArea) {
+      const byArea = {
+        "AI Engineer": [
+          "Probe production AI depth, not just prototype familiarity.",
+          "Probe ambiguity: how they frame undefined business problems.",
+          "Probe stakeholder translation and judgment under constraints."
+        ],
+        "ML Engineer": [
+          "Probe end-to-end ML lifecycle ownership.",
+          "Probe production code and systems depth.",
+          "Probe whether research work maps to applied role outcomes."
+        ],
+        "Software Engineer": [
+          "Probe architecture ownership and technical decision-making.",
+          "Probe code quality, systems design, and product impact.",
+          "Probe where they needed guidance versus drove independently."
+        ],
+        "Forward Deployed Engineer": [
+          "Probe customer-facing problem solving.",
+          "Probe ability to ship in ambiguity.",
+          "Probe technical-business communication."
+        ],
+        "Product Manager": [
+          "Probe customer discovery quality.",
+          "Probe prioritization under ambiguity.",
+          "Probe cross-functional leadership with engineering."
+        ]
+      };
+      return byArea[roleArea] || byArea["Software Engineer"];
+    }
+
+    function getInterviewLoop(roleArea) {
+      const technicalOwner = roleArea === "Product Manager" ? "Product Lead" : "Engineering";
+      return [
+        { area: "Role outcomes", strong: "Examples map directly to the role's first 6-12 month outcomes.", risk: "Candidate gives impressive but unrelated examples.", owner: "Hiring Manager" },
+        { area: "Technical depth", strong: "Candidate explains decisions, tradeoffs, and failure modes clearly.", risk: "Surface-level explanation or tool-name dropping.", owner: technicalOwner },
+        { area: "Scope and ownership", strong: "Clear evidence of leading ambiguous work end to end.", risk: "Mostly execution with unclear decision authority.", owner: "Panel" },
+        { area: "Collaboration", strong: "Specific examples of influencing stakeholders without hiding tradeoffs.", risk: "Vague claims about communication or teamwork.", owner: "Cross-functional" },
+        { area: "Motivation", strong: "Motivators align with role reality, pace, and constraints.", risk: "Motivation conflicts with location, scope, or company stage.", owner: "Recruiter" }
+      ];
+    }
+
+    function getCandidateDocPitch(roleArea) {
+      const byArea = {
+        "AI Engineer": {
+          guide: "Emphasize production AI systems, enterprise impact, ambiguity, and how technical work connects to business outcomes.",
+          prep: "Ask candidates to prepare production examples, LLM or automation tradeoffs, stakeholder communication, and ownership scope."
+        },
+        "ML Engineer": {
+          guide: "Clarify whether the role is applied ML, platform ML, research-adjacent, or production ownership so candidates calibrate correctly.",
+          prep: "Ask candidates to prepare end-to-end model lifecycle examples: data, prototyping, training, evaluation, deployment, monitoring, and impact."
+        },
+        "Software Engineer": {
+          guide: "Explain product scope, system ownership, stack, decision rights, and how engineering work is measured.",
+          prep: "Ask candidates to prepare architecture decisions, API or distributed systems examples, debugging stories, and product impact."
+        },
+        "Forward Deployed Engineer": {
+          guide: "Make the customer-facing operating model explicit: technical depth, stakeholder work, speed, travel or onsite expectations, and ownership.",
+          prep: "Ask candidates to prepare examples of ambiguous customer problems, shipped solutions, tradeoffs, and executive or operator communication."
+        },
+        "Product Manager": {
+          guide: "Explain customer context, decision rights, roadmap ownership, product metrics, and the cross-functional operating model.",
+          prep: "Ask candidates to prepare customer discovery, prioritization, tradeoff, roadmap, and launch examples."
+        }
+      };
+      return byArea[roleArea] || byArea["Software Engineer"];
+    }
+
+    function getRoleHealth(role) {
+      const labels = {
+        intake: "Intake complete",
+        scorecard: "Scorecard approved",
+        sourcingThesis: "Sourcing thesis defined",
+        outreachTemplate: "Outreach template approved",
+        screenGuide: "Screen guide attached",
+        candidateGuide: "Candidate guide attached",
+        interviewLoop: "Interview loop calibrated",
+        debriefTemplate: "Debrief template attached",
+        closePlan: "Close plan started"
+      };
+      const items = Object.entries(labels).map(([key, label]) => ({ key, label, done: Boolean(role.enablement?.[key]) }));
+      const complete = items.filter(item => item.done).length;
+      const score = Math.round((complete / items.length) * 100);
+      const missing = items.filter(item => !item.done).map(item => item.label);
+      const label = score >= 85 ? "healthy" : score >= 65 ? "watch" : "at risk";
+      return { score, label, items, missing };
+    }
+
+    function getSlaStatus(role) {
+      const slas = role.slas || {};
+      return [
+        { label: `HM review: ${slas.hmReviewHours ?? 0}h`, ok: (slas.hmReviewHours ?? 999) <= 24 },
+        { label: `Feedback lag: ${slas.feedbackHours ?? 0}h`, ok: (slas.feedbackHours ?? 999) <= 36 },
+        { label: `Follow-up lag: ${slas.followUpHours ?? 0}h`, ok: (slas.followUpHours ?? 999) <= 48 }
+      ];
+    }
+
+    function syncRoleFields() {
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      els.roleAreaSelect.value = role.area;
+      els.roleLocationSelect.value = role.location;
+    }
+
+    function updateSelectedRoleMeta() {
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      role.area = els.roleAreaSelect.value;
+      role.location = els.roleLocationSelect.value;
+      showToast(`Role workspace updated: ${role.area}, ${role.location}.`);
+      saveState();
+      render();
+    }
+
+    function saveState() {
+      safeStorageSet(STORAGE_KEY, JSON.stringify({ roles, candidates }));
+    }
+
+    function loadSavedState() {
+      const raw = safeStorageGet(STORAGE_KEY);
+      if (!raw) {
+        ensureHiringManagerDefaults();
+        return;
+      }
+      try {
+        const state = JSON.parse(raw);
+        if (Array.isArray(state.candidates)) candidates = state.candidates;
+        if (Array.isArray(state.roles)) {
+          state.roles.forEach(saved => {
+            const role = roles.find(r => r.id === saved.id);
+            if (role) {
+              const defaultEnablement = { ...role.enablement };
+              Object.assign(role, saved);
+              role.enablement = { ...defaultEnablement, ...(saved.enablement || {}) };
+            }
+          });
+        }
+        ensureHiringManagerDefaults();
+      } catch {
+        safeStorageRemove(STORAGE_KEY);
+        ensureHiringManagerDefaults();
+      }
+    }
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch {
+        // File-based previews can block storage; keep the UI interactive anyway.
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // File-based previews can block storage; reset still works in memory.
+      }
+    }
+
+    function ensureHiringManagerDefaults() {
+      roles.forEach(role => {
+        role.hiringManager ||= "Hiring Manager";
+        role.decisionNeeded ||= "Review candidate signal and confirm next action.";
+        role.decisionOwner ||= role.hiringManager;
+        role.decisionDue ||= "Next cadence";
+        role.hmUpdateCadence ||= "Tue/Fri";
+        role.urgentBlockers ||= [];
+      });
+      candidates.forEach(candidate => {
+        candidate.hmSummary ||= `${candidate.first} is currently in ${stageLabel(candidate.stage)}. Decision-safe summary needs recruiter review.`;
+        candidate.strongestEvidence ||= candidate.signal;
+        candidate.riskSignal ||= candidate.risk === "medium" ? "Risk needs HM calibration." : "No major HM-visible risk logged.";
+        candidate.openQuestion ||= "Confirm whether this candidate should move forward.";
+        candidate.hmRecommendation ||= candidate.stage === "screen" ? "HM review recommended after recruiter screen." : "No HM action until recruiter marks candidate ready.";
+        candidate.decisionStatus ||= candidate.stage === "screen" ? "Needs HM review" : "No HM action";
+        candidate.decisionDue ||= "Next cadence";
+        candidate.decisionUrgency ||= "normal";
+        candidate.decisionOwner ||= "Recruiter";
+      });
+    }
+
+    function resetDemoState() {
+      safeStorageRemove(STORAGE_KEY);
+      candidates = JSON.parse(JSON.stringify(seedCandidates));
+      ensureHiringManagerDefaults();
+      selectedCandidateId = candidates[0].id;
+      selectedStage = "outreach";
+      selectedSection = "command";
+      selectedView = "dashboard";
+      syncRoleFields();
+      showToast("Demo dashboard reset to synthetic seed data.");
+      render();
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+    }
+
+    try {
+      init();
+    } catch (error) {
+      const fallback = document.getElementById("primaryView");
+      if (fallback) {
+        fallback.innerHTML = `
+          <div class="playbook-item">
+            <strong>Prototype startup error</strong>
+            <span>${error.message}. Refresh the file after the latest patch; the app is designed to keep working even when browser storage is blocked.</span>
+          </div>
+        `;
+      }
+      console.error(error);
+    }
+  </script>
+</body>
+</html>
