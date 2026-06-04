@@ -21,6 +21,8 @@ Open the prototype locally:
 The prototype includes:
 
 - Command Center team landing page
+- AI-era recruiting principles
+- Workflow library for AI-enabled recruiting operations
 - Pipeline board and candidate tracker
 - Outreach queue with response tracking
 - Recruiter screen workspace
@@ -33,6 +35,28 @@ The prototype includes:
 The prototype uses synthetic candidate data only.
 
 Visual direction: the interface is intentionally clean and dashboard-first, with an airy wildflower-meadow palette to make the system feel human, optimistic, and less like another dense recruiting spreadsheet.
+
+## AI-Era Recruiting Principles
+
+Talent Flow is built around a simple belief: AI can increase recruiter leverage, but it does not replace recruiter judgment.
+
+- `Judgment`: AI can surface options, patterns, and drafts. Recruiters still own quality.
+- `Foundations`: weak intake, unclear scorecards, and messy feedback loops get louder with AI.
+- `Workflows`: leverage comes from where AI appears across sourcing, outreach, screening, reporting, and role ops.
+- `Data Storytelling`: recruiting teams need to track patterns, test approaches, and prove what is working.
+- `Operating Leverage`: strong TA operators compound faster when systems handle repeatable work.
+
+## Workflow Library
+
+The workflow library translates common recruiting work into human-reviewed patterns:
+
+- `Sourcing + Targeting`: TAM analysis, target company mapping, profile tiering.
+- `Screening + Debriefs`: candidate shortlist briefs, structured post-interview debriefs.
+- `Outreach + Marketing`: candidate email drafts, reply triage, recruitment marketing assets.
+- `Reporting`: hiring-team pipeline updates, Slack-ready summaries, recruiter activity dashboards.
+- `Role Ops`: role intake packs, interview scheduling packs, offer prep checklists.
+
+External resources and public conversations about Talent Engineering are used as inspiration only. Public repo content should be synthesized into original Talent Flow language, not copied from third-party posts, PDFs, or carousel assets.
 
 ## Who This Is For
 
@@ -74,11 +98,10 @@ The connector layer should import context, normalize recruiting signals, generat
 ```text
 docs/
   interactive-recruiting-flow.html       Standalone Talent Flow prototype
+  ai-recruiting-workflow-library.md      AI-enabled recruiting workflow patterns
   end-to-end-recruiting-flow.md          Full recruiting workflow framework
   candidate-outreach-mvp.md              Outreach workflow and data model
   candidate-facing/                      Candidate guide and interview prep docs
-  advisory-voice.md                      Senior recruiting advisor voice
-  usage-guide.md                         How to choose the right workflow
 
 templates/
   candidate-facing/                      Candidate-facing guide templates

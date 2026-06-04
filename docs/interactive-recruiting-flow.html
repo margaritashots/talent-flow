@@ -713,6 +713,100 @@
       font-size: 14px;
     }
 
+    .command-card {
+      display: flex;
+      min-height: 188px;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .principle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .principle-card {
+      display: grid;
+      grid-template-columns: 70px 1fr;
+      gap: 14px;
+      align-items: center;
+      min-height: 150px;
+      border: 1.5px solid rgba(31, 37, 34, 0.78);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .principle-number {
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 48px;
+      line-height: 0.9;
+      letter-spacing: -0.06em;
+    }
+
+    .principle-card h4 {
+      margin: 0 0 8px;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: 24px;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+
+    .principle-card p {
+      margin: 0;
+      color: #222722;
+      line-height: 1.34;
+      font-size: 14px;
+    }
+
+    .workflow-category {
+      margin-bottom: 14px;
+    }
+
+    .workflow-category h4 {
+      margin: 0 0 8px;
+      color: var(--moss-dark);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .workflow-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .workflow-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .workflow-card strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .workflow-card p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      line-height: 1.38;
+      font-size: 14px;
+    }
+
+    .workflow-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .health-meter {
       height: 10px;
       overflow: hidden;
@@ -895,6 +989,8 @@
             </div>
             <div class="toolbar" id="viewToolbar">
               <button class="chip active" data-view="dashboard">Dashboard</button>
+              <button class="chip" data-view="principles">AI Principles</button>
+              <button class="chip" data-view="workflow-library">Workflow Library</button>
               <button class="chip" data-view="board">Board</button>
               <button class="chip" data-view="table">Tracker</button>
               <button class="chip" data-view="outreach">Outreach Queue</button>
@@ -1037,7 +1133,9 @@
         eyebrow: "Role OS",
         description: "Start here. Choose the recruiting page your team needs: pipeline, outreach, candidate prep, hiring-manager updates, or reporting.",
         views: [
-          { id: "dashboard", label: "Dashboard" }
+          { id: "dashboard", label: "Dashboard" },
+          { id: "principles", label: "AI Principles" },
+          { id: "workflow-library", label: "Workflow Library" }
         ]
       },
       {
@@ -1087,6 +1185,81 @@
         description: "Understand response signal, source quality, and stage distribution.",
         views: [
           { id: "analytics", label: "Progress" }
+        ]
+      }
+    ];
+
+    const aiRecruitingPrinciples = [
+      {
+        number: "01",
+        title: "Judgment",
+        body: "AI can surface options, patterns, and drafts. Recruiters still own quality, context, and the call on what good looks like."
+      },
+      {
+        number: "02",
+        title: "Foundations",
+        body: "Weak intake, unclear scorecards, and messy feedback loops do not disappear with AI. They become louder and more expensive."
+      },
+      {
+        number: "03",
+        title: "Workflows",
+        body: "The tool matters less than where it appears across sourcing, outreach, calibration, screening, reporting, and closing."
+      },
+      {
+        number: "04",
+        title: "Data Storytelling",
+        body: "Great recruiting teams track patterns, test approaches, and turn pipeline evidence into clear business recommendations."
+      },
+      {
+        number: "05",
+        title: "Operating Leverage",
+        body: "Strong TA operators compound faster when systems handle repeatable work and humans stay focused on judgment and influence."
+      }
+    ];
+
+    const workflowLibrary = [
+      {
+        category: "Sourcing + Targeting",
+        summary: "Turn role context into sharper market maps and prioritized candidate pools.",
+        workflows: [
+          { name: "TAM Analysis", trigger: "Run at intake", connectors: "Research, Docs, ATS", output: "Talent pool size, ICP profile, tiered sourcing recommendations, and market risks." },
+          { name: "Target Company Mapping", trigger: "Run at campaign start", connectors: "Company data, Notion, Sheets", output: "Tiered target companies scored against role ICP and talent-density assumptions." },
+          { name: "Profile Tiering", trigger: "Run per campaign", connectors: "Sourcing export, Drive, ATS", output: "Priority candidate list with evidence, gaps, and recruiter review flags." }
+        ]
+      },
+      {
+        category: "Screening + Debriefs",
+        summary: "Convert candidate materials and interviewer notes into structured, scorecard-aligned signal.",
+        workflows: [
+          { name: "Candidate Shortlist Brief", trigger: "Run per role", connectors: "ATS, Drive, Scorecard", output: "Ranked shortlist with rationale, hard stops, and recommended interview order." },
+          { name: "Post-Interview Debrief", trigger: "Run post interview", connectors: "Notes, Scorecard, Docs", output: "Dimension-level evidence, strengths, risks, open questions, and recommendation." }
+        ]
+      },
+      {
+        category: "Outreach + Marketing",
+        summary: "Create candidate communication that is researched, concise, and still recruiter-reviewed.",
+        workflows: [
+          { name: "Candidate Email Draft", trigger: "Run per candidate", connectors: "Role brief, Email, ATS", output: "First-touch, follow-up, or decline draft with one role-relevant candidate signal." },
+          { name: "Reply Triage + Booking", trigger: "Run on response", connectors: "Email, Calendar, ATS", output: "Qualified next step, recruiter review flag, and draft scheduling or decline response." },
+          { name: "Recruitment Marketing Asset", trigger: "Run per role", connectors: "Role brief, Brand templates", output: "LinkedIn post copy, role hooks, and candidate-facing value proposition." }
+        ]
+      },
+      {
+        category: "Reporting",
+        summary: "Turn recruiting activity into decision-safe updates for hiring teams and leaders.",
+        workflows: [
+          { name: "Hiring Team Pipeline Update", trigger: "Run Tue/Fri", connectors: "ATS, Slack, Email", output: "Candidates in play, movement, blockers, decisions needed, owners, and due dates." },
+          { name: "Slack-Ready Hiring Summary", trigger: "Run weekly", connectors: "ATS, Slack", output: "Formatted async update with urgent roles and next actions separated from FYIs." },
+          { name: "Recruiter Activity Dashboard", trigger: "Run weekly", connectors: "Sheets, ATS, Notion", output: "Output, conversion, RAG status, and one recommended action per recruiter or role." }
+        ]
+      },
+      {
+        category: "Role Ops",
+        summary: "Package the repeatable setup work that keeps searches clean from day one.",
+        workflows: [
+          { name: "Role Intake Pack", trigger: "Run at intake", connectors: "Drive, Notion, ATS", output: "Role brief, intake agenda, scorecard, candidate-facing JD, interview loop, and HM brief." },
+          { name: "Interview Scheduling Pack", trigger: "Run per interview", connectors: "Calendar, Email, Docs", output: "Candidate scheduling draft, interviewer brief, scorecard link, and prep checklist." },
+          { name: "Offer Prep Checklist", trigger: "Run per offer", connectors: "ATS, Docs, Email", output: "Offer inputs, approval status, close risks, draft candidate note, and human review gate." }
         ]
       }
     ];
@@ -1428,6 +1601,8 @@
 
     function renderPrimaryView() {
       if (selectedView === "dashboard") return renderDashboardView();
+      if (selectedView === "principles") return renderAIRecruitingPrinciples();
+      if (selectedView === "workflow-library") return renderWorkflowLibrary();
       if (selectedView === "board") return renderPipelineBoard();
       if (selectedView === "outreach") return renderOutreachQueue();
       if (selectedView === "screen-workspace") return renderRecruiterScreenWorkspace();
@@ -1454,6 +1629,14 @@
         [`${roleHealth.missing.length} enablement gaps`, roleHealth.missing.length ? `Missing: ${roleHealth.missing.join(", ")}.` : "All core playbook artifacts are attached."],
         [`${role.blockers.length} active blockers`, role.blockers.length ? role.blockers.join(" | ") : "No Talent Ops blockers logged."]
       ];
+      const commandCards = [
+        ["Start a Role", "Role Ops", "Create the intake pack, scorecard, candidate-facing brief, and hiring-manager alignment docs.", "workflow-library", "Open Workflow Library"],
+        ["Review Pipeline", "Candidates", "See candidate movement, stage health, and what needs a recruiter decision now.", "board", "Open Pipeline"],
+        ["Run Outreach", "Recruiter Flow", "Review personalized email/InMail drafts, response status, and follow-up actions.", "outreach", "Open Outreach"],
+        ["Prep Interviews", "Candidate Experience", "Use candidate docs and interview playbooks to make the process clearer and fairer.", "interview-playbook", "Open Interview Prep"],
+        ["Update Hiring Team", "HM Partnership", "Generate decision-safe HM summaries and twice-weekly update drafts.", "hiring-updates", "Open Hiring Updates"],
+        ["Open Workflow Library", "Talent Engineering", "Browse reusable AI-enabled recruiting workflows with clear human review gates.", "workflow-library", "Open Library"]
+      ];
       els.primaryView.innerHTML = `
         <div class="role-strip">
           <div class="insight-card"><span>Role Title</span><strong>${role.name}</strong></div>
@@ -1461,31 +1644,20 @@
           <div class="insight-card"><span>Location</span><strong>${role.location}</strong></div>
           <div class="insight-card"><span>Priority</span><strong>${role.priority}</strong></div>
         </div>
+        <div class="playbook-list" style="margin-bottom:16px">
+          <div class="playbook-item"><strong>Start here</strong><span>Talent Flow is organized like a recruiting operating system: choose the page that matches the job to be done, then use the supporting playbooks and workflow library when you need more structure.</span></div>
+        </div>
         <div class="page-card-grid">
-          <article class="page-card">
-            <span>For recruiters</span>
-            <strong>Work the pipeline</strong>
-            <p>Review candidates by stage, move qualified profiles, and keep the active search organized.</p>
-            <button class="ghost-action" data-view="board">Open Pipeline</button>
-          </article>
-          <article class="page-card">
-            <span>For outreach</span>
-            <strong>Send warmer messages</strong>
-            <p>Review personalized email/InMail drafts and track response outcomes.</p>
-            <button class="ghost-action" data-view="outreach">Open Outreach</button>
-          </article>
-          <article class="page-card">
-            <span>For candidate experience</span>
-            <strong>Prep the process</strong>
-            <p>Use interview playbooks and candidate-facing guides to make the process clearer.</p>
-            <button class="ghost-action" data-view="candidate-docs">Open Candidate Docs</button>
-          </article>
-          <article class="page-card">
-            <span>For hiring teams</span>
-            <strong>Make decisions faster</strong>
-            <p>Give hiring managers decision-safe summaries, blockers, and twice-weekly updates.</p>
-            <button class="ghost-action" data-view="hm-dashboard">Open HM Dashboard</button>
-          </article>
+          ${commandCards.map(([title, eyebrow, copy, view, cta]) => `
+            <article class="page-card command-card">
+              <div>
+                <span>${eyebrow}</span>
+                <strong>${title}</strong>
+                <p>${copy}</p>
+              </div>
+              <button class="ghost-action" data-view="${view}">${cta}</button>
+            </article>
+          `).join("")}
         </div>
         <div class="health-grid">
           <div class="health-card">
@@ -1508,6 +1680,78 @@
         <div class="playbook-list">
           <div class="playbook-item"><strong>Next Best Actions</strong><span>Use this area like a team homepage. The cards above route to the right recruiting page, and the action list below shows what needs attention now.</span></div>
           ${nextActions.map(([title, body]) => `<div class="playbook-item"><strong>${title}</strong><span>${body}</span></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderAIRecruitingPrinciples() {
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Principle Set</span><strong>AI-Era Recruiting</strong></div>
+          <div class="insight-card"><span>Operating Model</span><strong>Human in Loop</strong></div>
+          <div class="insight-card"><span>Primary Use</span><strong>Team Enablement</strong></div>
+          <div class="insight-card"><span>Risk Boundary</span><strong>No Auto-Send</strong></div>
+        </div>
+        <div class="principle-grid">
+          ${aiRecruitingPrinciples.map(principle => `
+            <article class="principle-card">
+              <div class="principle-number">${principle.number}</div>
+              <div>
+                <h4>${principle.title}</h4>
+                <p>${principle.body}</p>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>How Talent Flow Uses AI</strong>
+            <p>Draft, structure, summarize, compare, and surface patterns. Keep recruiters accountable for evidence quality, candidate communication, and hiring recommendations.</p>
+          </div>
+          <div class="health-card">
+            <strong>What It Should Not Do</strong>
+            <p>Auto-send candidate messages, make hiring decisions, expose sensitive notes, or hide uncertainty behind polished language.</p>
+          </div>
+          <div class="health-card">
+            <strong>Talent Engineering Lens</strong>
+            <p>The system connects recruiting judgment with reusable workflows, clean data, connector-ready inputs, and team operating leverage.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWorkflowLibrary() {
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Library</span><strong>15 Workflows</strong></div>
+          <div class="insight-card"><span>Default</span><strong>Human Review</strong></div>
+          <div class="insight-card"><span>Connector Layer</span><strong>MCP Ready</strong></div>
+          <div class="insight-card"><span>Source</span><strong>Original Patterns</strong></div>
+        </div>
+        <div class="playbook-list" style="margin-bottom:16px">
+          <div class="playbook-item"><strong>Workflow Library</strong><span>These patterns show where AI can reduce recruiting busywork without removing recruiter judgment. They are written in original Talent Flow language and should be adapted to each team's ATS, docs, Slack, email, calendar, and knowledge base.</span></div>
+        </div>
+        ${workflowLibrary.map(category => `
+          <section class="workflow-category">
+            <h4>${category.category}</h4>
+            <div class="workflow-card-grid">
+              ${category.workflows.map(workflow => `
+                <article class="workflow-card">
+                  <strong>${workflow.name}</strong>
+                  <p>${workflow.output}</p>
+                  <div class="workflow-meta">
+                    <span class="badge">${workflow.trigger}</span>
+                    <span class="badge source">${workflow.connectors}</span>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        `).join("")}
+        <div class="health-grid">
+          <div class="health-card"><strong>Candidate-Facing Gate</strong><p>Recruiter approves every outreach, prep, rejection, and offer-related message before it is sent.</p></div>
+          <div class="health-card"><strong>HM-Facing Gate</strong><p>Hiring-manager summaries show evidence, risks, open questions, owners, and deadlines without raw recruiter notes.</p></div>
+          <div class="health-card"><strong>Offer Gate</strong><p>Offer workflows prepare inputs and close risks; compensation and final language stay owned by approved humans.</p></div>
         </div>
       `;
     }
