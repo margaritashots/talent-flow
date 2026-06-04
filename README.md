@@ -58,6 +58,8 @@ The workflow library translates common recruiting work into human-reviewed patte
 
 External resources and public conversations about Talent Engineering are used as inspiration only. Public repo content should be synthesized into original Talent Flow language, not copied from third-party posts, PDFs, or carousel assets.
 
+Reference inspiration includes public discussion around recruiter workflow automation and human-in-the-loop AI recruiting systems, including Adriano Herdman's LinkedIn post on recruiter AI workflows.
+
 ## Who This Is For
 
 - Recruiters who need plug-and-play workflows

@@ -4,6 +4,8 @@ This library turns repeatable recruiting work into human-reviewed workflows. The
 
 These workflows are written as Talent Flow patterns. Adapt the connector names to your own stack: ATS, Slack, Notion, Jira, email, calendar, docs, Drive, sourcing tools, spreadsheets, and internal knowledge bases.
 
+This document synthesizes public conversation around recruiter workflow automation and Talent Engineering into original Talent Flow language. It should not copy third-party prompts, carousel text, PDFs, or brand assets into the repo.
+
 ## Operating Principles
 
 - Keep humans human: AI drafts, summarizes, structures, and compares; recruiters decide.
