@@ -985,12 +985,14 @@
               <button class="section-tab" data-section="outreach"><strong>Outreach + Screen</strong><span>Recruiter Flow</span></button>
               <button class="section-tab" data-section="candidate-experience"><strong>Candidate Experience</strong><span>Prep</span></button>
               <button class="section-tab" data-section="hm-partnership"><strong>HM Partnership</strong><span>Hiring Team</span></button>
+              <button class="section-tab" data-section="people-os"><strong>People OS</strong><span>Lifecycle</span></button>
               <button class="section-tab" data-section="reporting"><strong>Reporting</strong><span>Progress</span></button>
             </div>
             <div class="toolbar" id="viewToolbar">
               <button class="chip active" data-view="dashboard">Dashboard</button>
               <button class="chip" data-view="principles">AI Principles</button>
               <button class="chip" data-view="workflow-library">Workflow Library</button>
+              <button class="chip" data-view="talent-lifecycle">Talent Lifecycle</button>
               <button class="chip" data-view="board">Board</button>
               <button class="chip" data-view="table">Tracker</button>
               <button class="chip" data-view="outreach">Outreach Queue</button>
@@ -1135,7 +1137,8 @@
         views: [
           { id: "dashboard", label: "Dashboard" },
           { id: "principles", label: "AI Principles" },
-          { id: "workflow-library", label: "Workflow Library" }
+          { id: "workflow-library", label: "Workflow Library" },
+          { id: "talent-lifecycle", label: "Talent Lifecycle" }
         ]
       },
       {
@@ -1176,6 +1179,15 @@
         views: [
           { id: "hm-dashboard", label: "HM Dashboard" },
           { id: "hiring-updates", label: "Hiring Updates" }
+        ]
+      },
+      {
+        id: "people-os",
+        label: "People OS",
+        eyebrow: "Lifecycle",
+        description: "Extend Talent Flow from hiring into onboarding, people operations, growth, performance, and internal mobility.",
+        views: [
+          { id: "talent-lifecycle", label: "Talent Lifecycle" }
         ]
       },
       {
@@ -1260,6 +1272,72 @@
           { name: "Role Intake Pack", trigger: "Run at intake", connectors: "Drive, Notion, ATS", output: "Role brief, intake agenda, scorecard, candidate-facing JD, interview loop, and HM brief." },
           { name: "Interview Scheduling Pack", trigger: "Run per interview", connectors: "Calendar, Email, Docs", output: "Candidate scheduling draft, interviewer brief, scorecard link, and prep checklist." },
           { name: "Offer Prep Checklist", trigger: "Run per offer", connectors: "ATS, Docs, Email", output: "Offer inputs, approval status, close risks, draft candidate note, and human review gate." }
+        ]
+      }
+    ];
+
+    const talentLifecycleLibrary = [
+      {
+        category: "Onboarding",
+        summary: "Help new hires, managers, and People teams start from the same plan.",
+        workflows: [
+          { name: "New Hire Onboarding Plan", trigger: "Run at offer accept", connectors: "HRIS, Docs, Calendar", output: "First-week plan, first-30-day milestones, owner map, and manager checklist." },
+          { name: "Manager Onboarding Brief", trigger: "Run before start date", connectors: "ATS, HRIS, Docs", output: "Role context, candidate motivators, ramp risks, and recommended first conversations." },
+          { name: "New Hire FAQ Packet", trigger: "Run pre-start", connectors: "Knowledge base, Slack, Docs", output: "Clear answers on logistics, tools, benefits, team norms, and where to ask for help." }
+        ]
+      },
+      {
+        category: "People Operations",
+        summary: "Make employee support and lifecycle operations consistent without exposing sensitive detail.",
+        workflows: [
+          { name: "Policy Question Triage", trigger: "Run on request", connectors: "Knowledge base, HRIS, Ticketing", output: "Policy answer draft, confidence level, escalation path, and privacy-safe response." },
+          { name: "Lifecycle Change Checklist", trigger: "Run on role change", connectors: "HRIS, Jira, Docs", output: "Transfer, manager change, compensation, systems, and communication checklist." },
+          { name: "Offboarding Prep", trigger: "Run on approved offboarding", connectors: "HRIS, IT, Docs", output: "Task checklist, access removal owners, knowledge transfer plan, and exit interview prompts." }
+        ]
+      },
+      {
+        category: "Manager Enablement",
+        summary: "Give managers clearer prompts, briefs, and decision support without replacing their conversations.",
+        workflows: [
+          { name: "1:1 Guide Builder", trigger: "Run weekly", connectors: "Docs, Goals, Notes", output: "Discussion guide with priorities, blockers, follow-ups, and coaching questions." },
+          { name: "Team Health Summary", trigger: "Run monthly", connectors: "Engagement, HRIS, Slack", output: "Themes, risks, bright spots, manager actions, and questions for People review." },
+          { name: "Difficult Conversation Prep", trigger: "Run as needed", connectors: "Policy, Notes, Manager Guide", output: "Conversation objective, facts to verify, risks, HR review flag, and follow-up plan." }
+        ]
+      },
+      {
+        category: "Performance Enablement",
+        summary: "Turn performance cycles into evidence-based summaries and fairer calibration inputs.",
+        workflows: [
+          { name: "Performance Review Prep", trigger: "Run per cycle", connectors: "Goals, Feedback, Docs", output: "Evidence summary, accomplishments, growth areas, and manager review prompts." },
+          { name: "Feedback Synthesis", trigger: "Run per employee", connectors: "360 feedback, Notes, Goals", output: "Themes, examples, contradictions, open questions, and coaching recommendations." },
+          { name: "Calibration Packet", trigger: "Run before calibration", connectors: "Performance system, HRIS, Docs", output: "Level-aligned evidence, rating rationale, risk flags, and equity check prompts." }
+        ]
+      },
+      {
+        category: "Employee Development",
+        summary: "Make growth plans practical, trackable, and connected to real work.",
+        workflows: [
+          { name: "Growth Plan Builder", trigger: "Run after review or 1:1", connectors: "Goals, LMS, Docs", output: "Development goals, skill gaps, milestones, resources, and manager support actions." },
+          { name: "Career Pathing Companion", trigger: "Run on career conversation", connectors: "Leveling guides, Docs, HRIS", output: "Current level evidence, next-level expectations, gaps, and suggested experiences." },
+          { name: "Learning Plan Match", trigger: "Run quarterly", connectors: "LMS, Skills, Goals", output: "Recommended learning, projects, mentors, and measurable growth outcomes." }
+        ]
+      },
+      {
+        category: "Internal Mobility",
+        summary: "Help employees explore internal opportunities with clearer evidence and fair process.",
+        workflows: [
+          { name: "Internal Candidate Profile", trigger: "Run on mobility interest", connectors: "HRIS, Goals, Feedback", output: "Skills, achievements, interests, mobility constraints, and role-fit summary." },
+          { name: "Transfer Readiness Brief", trigger: "Run before HM conversation", connectors: "Manager notes, Leveling, Docs", output: "Readiness evidence, risks, development needs, and transition considerations." },
+          { name: "Opportunity Match", trigger: "Run monthly", connectors: "Open roles, Skills, HRIS", output: "Potential internal matches with rationale, readiness level, and recommended next step." }
+        ]
+      },
+      {
+        category: "People Reporting",
+        summary: "Create people-team updates that move from activity tracking to action ownership.",
+        workflows: [
+          { name: "Onboarding Health Dashboard", trigger: "Run weekly", connectors: "HRIS, Calendar, Surveys", output: "New hire status, missing setup, manager actions, and ramp risk signals." },
+          { name: "Engagement Action Tracker", trigger: "Run monthly", connectors: "Survey, Slack, Docs", output: "Themes, owner actions, due dates, risks, and progress since last update." },
+          { name: "Attrition Theme Summary", trigger: "Run quarterly", connectors: "Exit notes, HRIS, Surveys", output: "Aggregated themes, avoidable risk areas, manager actions, and privacy-safe insights." }
         ]
       }
     ];
@@ -1603,6 +1681,7 @@
       if (selectedView === "dashboard") return renderDashboardView();
       if (selectedView === "principles") return renderAIRecruitingPrinciples();
       if (selectedView === "workflow-library") return renderWorkflowLibrary();
+      if (selectedView === "talent-lifecycle") return renderTalentLifecycle();
       if (selectedView === "board") return renderPipelineBoard();
       if (selectedView === "outreach") return renderOutreachQueue();
       if (selectedView === "screen-workspace") return renderRecruiterScreenWorkspace();
@@ -1635,7 +1714,8 @@
         ["Run Outreach", "Recruiter Flow", "Review personalized email/InMail drafts, response status, and follow-up actions.", "outreach", "Open Outreach"],
         ["Prep Interviews", "Candidate Experience", "Use candidate docs and interview playbooks to make the process clearer and fairer.", "interview-playbook", "Open Interview Prep"],
         ["Update Hiring Team", "HM Partnership", "Generate decision-safe HM summaries and twice-weekly update drafts.", "hiring-updates", "Open Hiring Updates"],
-        ["Open Workflow Library", "Talent Engineering", "Browse reusable AI-enabled recruiting workflows with clear human review gates.", "workflow-library", "Open Library"]
+        ["Open Workflow Library", "Talent Engineering", "Browse reusable AI-enabled recruiting workflows with clear human review gates.", "workflow-library", "Open Library"],
+        ["Develop Employees", "People OS", "Extend the same operating system into onboarding, manager enablement, growth, performance, and mobility.", "talent-lifecycle", "Open People OS"]
       ];
       els.primaryView.innerHTML = `
         <div class="role-strip">
@@ -1752,6 +1832,45 @@
           <div class="health-card"><strong>Candidate-Facing Gate</strong><p>Recruiter approves every outreach, prep, rejection, and offer-related message before it is sent.</p></div>
           <div class="health-card"><strong>HM-Facing Gate</strong><p>Hiring-manager summaries show evidence, risks, open questions, owners, and deadlines without raw recruiter notes.</p></div>
           <div class="health-card"><strong>Offer Gate</strong><p>Offer workflows prepare inputs and close risks; compensation and final language stay owned by approved humans.</p></div>
+        </div>
+      `;
+    }
+
+    function renderTalentLifecycle() {
+      const totalWorkflows = talentLifecycleLibrary.reduce((sum, category) => sum + category.workflows.length, 0);
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Lifecycle Library</span><strong>${totalWorkflows} Workflows</strong></div>
+          <div class="insight-card"><span>Coverage</span><strong>Hire To Grow</strong></div>
+          <div class="insight-card"><span>Default</span><strong>People Review</strong></div>
+          <div class="insight-card"><span>Risk Boundary</span><strong>No Auto-Action</strong></div>
+        </div>
+        <div class="playbook-list" style="margin-bottom:16px">
+          <div class="playbook-item"><strong>Talent Lifecycle</strong><span>This extends Talent Flow beyond recruiting into the employee lifecycle: onboarding, people operations, manager enablement, performance, growth, internal mobility, and people reporting.</span></div>
+          <div class="playbook-item"><strong>People Data Boundary</strong><span>Employee relations, performance, compensation, leave, accommodations, and offboarding workflows should produce drafts, summaries, and checklists only. A People partner or approved owner reviews before action.</span></div>
+        </div>
+        ${talentLifecycleLibrary.map(category => `
+          <section class="workflow-category">
+            <h4>${category.category}</h4>
+            <div class="playbook-item" style="margin-bottom:8px"><span>${category.summary}</span></div>
+            <div class="workflow-card-grid">
+              ${category.workflows.map(workflow => `
+                <article class="workflow-card">
+                  <strong>${workflow.name}</strong>
+                  <p>${workflow.output}</p>
+                  <div class="workflow-meta">
+                    <span class="badge">${workflow.trigger}</span>
+                    <span class="badge source">${workflow.connectors}</span>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        `).join("")}
+        <div class="health-grid">
+          <div class="health-card"><strong>Manager Gate</strong><p>Managers own employee conversations. Talent Flow can prepare context, questions, and follow-up structure.</p></div>
+          <div class="health-card"><strong>People Partner Gate</strong><p>People Ops reviews sensitive workflows before policy, performance, leave, accommodations, offboarding, or employee relations action.</p></div>
+          <div class="health-card"><strong>Privacy Gate</strong><p>Lifecycle reporting should aggregate themes, minimize personal detail, and avoid exposing raw notes or sensitive employee data.</p></div>
         </div>
       `;
     }
