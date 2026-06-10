@@ -1135,6 +1135,7 @@
         description: "Work the synthetic recruiting demo: role context, pipeline movement, outreach, screens, interviews, hiring-manager updates, and reporting.",
         views: [
           { id: "ops-dashboard", label: "Ops Dashboard" },
+          { id: "agentic-sourcer", label: "Agentic Sourcer" },
           { id: "board", label: "Board" },
           { id: "table", label: "Tracker" },
           { id: "outreach", label: "Outreach Queue" },
@@ -1208,6 +1209,7 @@
         summary: "Turn role context into sharper market maps and prioritized candidate pools.",
         workflows: [
           { name: "TAM Analysis", trigger: "Run at intake", connectors: "Research, Docs, ATS", output: "Talent pool size, ICP profile, tiered sourcing recommendations, and market risks." },
+          { name: "Agentic ATS Rediscovery", trigger: "Run daily / per role", connectors: "ATS, Scorecard, Outreach", output: "Past applicants and silver-medalist candidates ranked by role fit, evidence, risk, and recommended sourcing action." },
           { name: "Target Company Mapping", trigger: "Run at campaign start", connectors: "Company data, Notion, Sheets", output: "Tiered target companies scored against role ICP and talent-density assumptions." },
           { name: "Profile Tiering", trigger: "Run per campaign", connectors: "Sourcing export, Drive, ATS", output: "Priority candidate list with evidence, gaps, and recruiter review flags." }
         ]
@@ -1312,6 +1314,36 @@
           { name: "Engagement Action Tracker", trigger: "Run monthly", connectors: "Survey, Slack, Docs", output: "Themes, owner actions, due dates, risks, and progress since last update." },
           { name: "Attrition Theme Summary", trigger: "Run quarterly", connectors: "Exit notes, HRIS, Surveys", output: "Aggregated themes, avoidable risk areas, manager actions, and privacy-safe insights." }
         ]
+      }
+    ];
+
+    const agenticSourcerQueue = [
+      {
+        name: "Riley Stone",
+        source: "ATS silver medalist",
+        fit: 92,
+        evidence: "Reached final loop for an adjacent platform role; strong API and distributed systems signal.",
+        gap: "Needs validation on client-facing AI workflow ownership.",
+        action: "Re-engage with FDE angle and ask about current AI systems work.",
+        owner: "Recruiter review"
+      },
+      {
+        name: "Nora Kim",
+        source: "Past applicant",
+        fit: 86,
+        evidence: "Applied ML production experience and Python/PyTorch depth from prior screen notes.",
+        gap: "Comp and NYC hybrid availability are unknown.",
+        action: "Move to priority outreach after logistics check.",
+        owner: "Recruiter review"
+      },
+      {
+        name: "Eli Brooks",
+        source: "Nurture pool",
+        fit: 78,
+        evidence: "Strong enterprise delivery background and stakeholder communication notes.",
+        gap: "Technical depth may map closer to solutions engineering than AI engineering.",
+        action: "Route to Solutions/FDE search thesis before outreach.",
+        owner: "Sourcer calibration"
       }
     ];
 
@@ -1686,6 +1718,7 @@
     function renderPrimaryView() {
       if (selectedView === "dashboard") return renderDashboardView();
       if (selectedView === "ops-dashboard") return renderRecruitingOpsDashboard();
+      if (selectedView === "agentic-sourcer") return renderAgenticSourcer();
       if (selectedView === "workflow-library") return renderWorkflowLibrary();
       if (selectedView === "talent-lifecycle") return renderTalentLifecycle();
       if (selectedView === "board") return renderPipelineBoard();
@@ -1753,6 +1786,7 @@
       ];
       const commandCards = [
         ["Review Pipeline", "Candidates", "See candidate movement, stage health, and what needs a recruiter decision now.", "board", "Open Board"],
+        ["Run Agentic Sourcer", "ATS Rediscovery", "Review past applicants, silver medalists, and nurture leads ranked by role-fit evidence.", "agentic-sourcer", "Open Sourcer"],
         ["Open Tracker", "Candidates", "Search and compare candidates in a structured table view.", "table", "Open Tracker"],
         ["Run Outreach", "Recruiter Flow", "Review personalized email/InMail drafts, response status, and follow-up actions.", "outreach", "Open Outreach"],
         ["Prep Interviews", "Candidate Experience", "Use candidate docs and interview playbooks to make the process clearer and fairer.", "interview-playbook", "Open Interview Prep"],
@@ -1801,6 +1835,55 @@
         <div class="playbook-list">
           <div class="playbook-item"><strong>Next Best Actions</strong><span>Use this area like a team homepage. The cards above route to the right recruiting page, and the action list below shows what needs attention now.</span></div>
           ${nextActions.map(([title, body]) => `<div class="playbook-item"><strong>${title}</strong><span>${body}</span></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderAgenticSourcer() {
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const topFit = agenticSourcerQueue[0];
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>Mode</span><strong>ATS Rediscovery</strong></div>
+          <div class="insight-card"><span>Active Role</span><strong>${role.name}</strong></div>
+          <div class="insight-card"><span>Top Fit</span><strong>${topFit.fit}%</strong></div>
+          <div class="insight-card"><span>Default</span><strong>Review Before Outreach</strong></div>
+        </div>
+        <div class="health-grid">
+          <div class="health-card">
+            <strong>What the agent does</strong>
+            <p>Searches ATS history for past applicants, silver medalists, nurture candidates, referrals, and previously screened profiles that match the active role scorecard.</p>
+          </div>
+          <div class="health-card">
+            <strong>How it improves sourcing</strong>
+            <p>Prioritizes warm candidates before net-new sourcing, explains fit evidence, flags missing data, and recommends whether to re-engage, nurture, route, or skip.</p>
+          </div>
+          <div class="health-card">
+            <strong>Human review gate</strong>
+            <p>The agent never sends outreach or changes candidate status without recruiter approval. It produces a review queue and suggested next action.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Candidate</th><th>Source</th><th>Fit</th><th>Evidence</th><th>Gap / Risk</th><th>Recommended Action</th><th>Owner</th></tr></thead>
+            <tbody>
+              ${agenticSourcerQueue.map(candidate => `
+                <tr>
+                  <td><strong>${candidate.name}</strong></td>
+                  <td><span class="badge source">${candidate.source}</span></td>
+                  <td><span class="badge ${candidate.fit >= 85 ? "" : "risk"}">${candidate.fit}%</span></td>
+                  <td>${candidate.evidence}</td>
+                  <td>${candidate.gap}</td>
+                  <td>${candidate.action}</td>
+                  <td>${candidate.owner}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="playbook-list" style="margin-top:16px">
+          <div class="playbook-item"><strong>Agentic Sourcer Workflow</strong><span>1. Read role scorecard and must-have criteria. 2. Search ATS history and nurture pools. 3. Rank candidates by evidence, not vibes. 4. Flag missing data and duplicate records. 5. Recommend re-engage, route, nurture, skip, or source net-new. 6. Recruiter reviews before outreach.</span></div>
+          <div class="playbook-item"><strong>Efficiency Principle</strong><span>Start with high-signal warm pools before broad sourcing. The system should explain why a candidate is worth recruiter time and what needs to be validated next.</span></div>
         </div>
       `;
     }
