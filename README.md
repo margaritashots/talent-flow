@@ -21,7 +21,6 @@ Open the prototype locally:
 The prototype includes:
 
 - Command Center team landing page
-- AI-era recruiting principles
 - Workflow library for AI-enabled recruiting operations
 - Talent lifecycle library for People Ops and Employee Development
 - Pipeline board and candidate tracker
@@ -37,7 +36,7 @@ The prototype uses synthetic candidate data only.
 
 Visual direction: the interface is intentionally clean and dashboard-first, with an airy wildflower-meadow palette to make the system feel human, optimistic, and less like another dense recruiting spreadsheet.
 
-## AI-Era Recruiting Principles
+## Operating Principles
 
 Talent Flow is built around a simple belief: AI can increase recruiter leverage, but it does not replace recruiter judgment.
 

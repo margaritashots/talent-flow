@@ -406,12 +406,12 @@
 
     .section-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 6px;
       margin-bottom: 12px;
-      padding: 8px;
+      padding: 6px;
       border: 1px solid var(--line);
-      border-radius: 22px;
+      border-radius: 20px;
       background:
         linear-gradient(90deg, rgba(255, 255, 255, 0.42), rgba(255, 243, 181, 0.2)),
         rgba(255, 255, 255, 0.34);
@@ -420,7 +420,7 @@
     .section-tab {
       border: 1px solid transparent;
       border-radius: 16px;
-      padding: 11px 12px;
+      padding: 9px 10px;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
@@ -430,7 +430,7 @@
     .section-tab strong {
       display: block;
       color: var(--ink);
-      font-size: 14px;
+      font-size: 13px;
       letter-spacing: -0.02em;
     }
 
@@ -438,7 +438,7 @@
       display: block;
       margin-top: 3px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
@@ -451,12 +451,14 @@
 
     .toolbar {
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 16px;
       align-items: center;
-      overflow-x: auto;
-      padding-bottom: 4px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.32);
     }
 
     .toolbar-spacer {
@@ -466,11 +468,12 @@
     .chip, .primary-action, .ghost-action {
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 8px 11px;
+      padding: 7px 10px;
       background: rgba(255, 255, 255, 0.5);
       color: var(--ink);
       cursor: pointer;
       white-space: nowrap;
+      font-size: 13px;
     }
 
     .chip.active, .primary-action {
@@ -677,7 +680,7 @@
 
     .page-card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -715,7 +718,7 @@
 
     .command-card {
       display: flex;
-      min-height: 188px;
+      min-height: 168px;
       flex-direction: column;
       justify-content: space-between;
     }
@@ -762,7 +765,11 @@
     }
 
     .workflow-category {
-      margin-bottom: 14px;
+      margin-bottom: 18px;
+      padding: 14px;
+      border: 1px solid rgba(31, 37, 34, 0.1);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.28);
     }
 
     .workflow-category h4 {
@@ -990,7 +997,6 @@
             </div>
             <div class="toolbar" id="viewToolbar">
               <button class="chip active" data-view="dashboard">Dashboard</button>
-              <button class="chip" data-view="principles">AI Principles</button>
               <button class="chip" data-view="workflow-library">Workflow Library</button>
               <button class="chip" data-view="talent-lifecycle">Talent Lifecycle</button>
               <button class="chip" data-view="board">Board</button>
@@ -1136,7 +1142,6 @@
         description: "Start here. Choose the recruiting page your team needs: pipeline, outreach, candidate prep, hiring-manager updates, or reporting.",
         views: [
           { id: "dashboard", label: "Dashboard" },
-          { id: "principles", label: "AI Principles" },
           { id: "workflow-library", label: "Workflow Library" },
           { id: "talent-lifecycle", label: "Talent Lifecycle" }
         ]
@@ -1549,12 +1554,20 @@
       els.searchInput.addEventListener("input", render);
       els.sourceFilter.addEventListener("change", render);
       document.addEventListener("click", handlePageClick);
-      document.getElementById("addSynthetic").addEventListener("click", addSyntheticCandidate);
-      document.getElementById("resetDemo").addEventListener("click", resetDemoState);
       render();
     }
 
     function handlePageClick(event) {
+      if (event.target.closest("#resetDemo")) {
+        resetDemoState();
+        return;
+      }
+
+      if (event.target.closest("#addSynthetic")) {
+        addSyntheticCandidate();
+        return;
+      }
+
       const sectionButton = event.target.closest("[data-section]");
       if (sectionButton) {
         const section = workspaceSections.find(item => item.id === sectionButton.dataset.section);
@@ -1610,9 +1623,12 @@
       els.sectionTabs.querySelectorAll("[data-section]").forEach(button => {
         button.classList.toggle("active", button.dataset.section === selectedSection);
       });
-      els.viewToolbar.querySelectorAll("[data-view]").forEach(button => {
-        button.classList.toggle("active", button.dataset.view === selectedView);
-      });
+      els.viewToolbar.innerHTML = `
+        ${activeSection.views.map(view => `<button class="chip ${view.id === selectedView ? "active" : ""}" data-view="${view.id}">${view.label}</button>`).join("")}
+        <span class="toolbar-spacer"></span>
+        <button class="ghost-action" id="resetDemo">Reset Demo</button>
+        <button class="primary-action" id="addSynthetic">+ Add Synthetic Candidate</button>
+      `;
     }
 
     function renderNav() {
@@ -1679,7 +1695,6 @@
 
     function renderPrimaryView() {
       if (selectedView === "dashboard") return renderDashboardView();
-      if (selectedView === "principles") return renderAIRecruitingPrinciples();
       if (selectedView === "workflow-library") return renderWorkflowLibrary();
       if (selectedView === "talent-lifecycle") return renderTalentLifecycle();
       if (selectedView === "board") return renderPipelineBoard();
@@ -1764,13 +1779,16 @@
       `;
     }
 
-    function renderAIRecruitingPrinciples() {
+    function renderWorkflowLibrary() {
       els.primaryView.innerHTML = `
         <div class="role-strip">
-          <div class="insight-card"><span>Principle Set</span><strong>AI-Era Recruiting</strong></div>
-          <div class="insight-card"><span>Operating Model</span><strong>Human in Loop</strong></div>
-          <div class="insight-card"><span>Primary Use</span><strong>Team Enablement</strong></div>
-          <div class="insight-card"><span>Risk Boundary</span><strong>No Auto-Send</strong></div>
+          <div class="insight-card"><span>Library</span><strong>15 Workflows</strong></div>
+          <div class="insight-card"><span>Default</span><strong>Human Review</strong></div>
+          <div class="insight-card"><span>Connector Layer</span><strong>MCP Ready</strong></div>
+          <div class="insight-card"><span>Source</span><strong>Original Patterns</strong></div>
+        </div>
+        <div class="playbook-list" style="margin-bottom:16px">
+          <div class="playbook-item"><strong>Workflow Library</strong><span>These patterns show where AI can reduce recruiting busywork without removing recruiter judgment. They are written in original Talent Flow language and should be adapted to each team's ATS, docs, Slack, email, calendar, and knowledge base.</span></div>
         </div>
         <div class="principle-grid">
           ${aiRecruitingPrinciples.map(principle => `
@@ -1782,34 +1800,6 @@
               </div>
             </article>
           `).join("")}
-        </div>
-        <div class="health-grid">
-          <div class="health-card">
-            <strong>How Talent Flow Uses AI</strong>
-            <p>Draft, structure, summarize, compare, and surface patterns. Keep recruiters accountable for evidence quality, candidate communication, and hiring recommendations.</p>
-          </div>
-          <div class="health-card">
-            <strong>What It Should Not Do</strong>
-            <p>Auto-send candidate messages, make hiring decisions, expose sensitive notes, or hide uncertainty behind polished language.</p>
-          </div>
-          <div class="health-card">
-            <strong>Talent Engineering Lens</strong>
-            <p>The system connects recruiting judgment with reusable workflows, clean data, connector-ready inputs, and team operating leverage.</p>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderWorkflowLibrary() {
-      els.primaryView.innerHTML = `
-        <div class="role-strip">
-          <div class="insight-card"><span>Library</span><strong>15 Workflows</strong></div>
-          <div class="insight-card"><span>Default</span><strong>Human Review</strong></div>
-          <div class="insight-card"><span>Connector Layer</span><strong>MCP Ready</strong></div>
-          <div class="insight-card"><span>Source</span><strong>Original Patterns</strong></div>
-        </div>
-        <div class="playbook-list" style="margin-bottom:16px">
-          <div class="playbook-item"><strong>Workflow Library</strong><span>These patterns show where AI can reduce recruiting busywork without removing recruiter judgment. They are written in original Talent Flow language and should be adapted to each team's ATS, docs, Slack, email, calendar, and knowledge base.</span></div>
         </div>
         ${workflowLibrary.map(category => `
           <section class="workflow-category">
