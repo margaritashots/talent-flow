@@ -36,6 +36,8 @@ The prototype uses synthetic candidate data only.
 
 Visual direction: the interface is intentionally clean and dashboard-first, with an airy wildflower-meadow palette to make the system feel human, optimistic, and less like another dense recruiting spreadsheet.
 
+Navigation model: Command Center is the lightweight home page. Recruiting Ops contains the synthetic candidate dashboard and role workspace. Workflow Library and People OS are focused playbook sections without candidate-specific panels.
+
 ## Operating Principles
 
 Talent Flow is built around a simple belief: AI can increase recruiter leverage, but it does not replace recruiter judgment.

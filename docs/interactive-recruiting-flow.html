@@ -987,30 +987,14 @@
               </div>
             </div>
             <div class="section-tabs" id="sectionTabs">
-              <button class="section-tab active" data-section="command"><strong>Command Center</strong><span>Role OS</span></button>
-              <button class="section-tab" data-section="pipeline"><strong>Pipeline</strong><span>Candidates</span></button>
-              <button class="section-tab" data-section="outreach"><strong>Outreach + Screen</strong><span>Recruiter Flow</span></button>
-              <button class="section-tab" data-section="candidate-experience"><strong>Candidate Experience</strong><span>Prep</span></button>
-              <button class="section-tab" data-section="hm-partnership"><strong>HM Partnership</strong><span>Hiring Team</span></button>
+              <button class="section-tab active" data-section="command"><strong>Command Center</strong><span>Home</span></button>
+              <button class="section-tab" data-section="recruiting-ops"><strong>Recruiting Ops</strong><span>Pipeline</span></button>
+              <button class="section-tab" data-section="workflow-library"><strong>Workflow Library</strong><span>Recruiting</span></button>
               <button class="section-tab" data-section="people-os"><strong>People OS</strong><span>Lifecycle</span></button>
               <button class="section-tab" data-section="reporting"><strong>Reporting</strong><span>Progress</span></button>
             </div>
             <div class="toolbar" id="viewToolbar">
-              <button class="chip active" data-view="dashboard">Dashboard</button>
-              <button class="chip" data-view="workflow-library">Workflow Library</button>
-              <button class="chip" data-view="talent-lifecycle">Talent Lifecycle</button>
-              <button class="chip" data-view="board">Board</button>
-              <button class="chip" data-view="table">Tracker</button>
-              <button class="chip" data-view="outreach">Outreach Queue</button>
-              <button class="chip" data-view="screen-workspace">Recruiter Screen</button>
-              <button class="chip" data-view="interview-playbook">Interview Playbook</button>
-              <button class="chip" data-view="candidate-docs">Candidate Docs</button>
-              <button class="chip" data-view="hm-dashboard">HM Dashboard</button>
-              <button class="chip" data-view="hiring-updates">Hiring Updates</button>
-              <button class="chip" data-view="analytics">Progress</button>
-              <span class="toolbar-spacer"></span>
-              <button class="ghost-action" id="resetDemo">Reset Demo</button>
-              <button class="primary-action" id="addSynthetic">+ Add Synthetic Candidate</button>
+              <button class="chip active" data-view="dashboard">Home</button>
             </div>
             <div id="primaryView">
               <div class="role-strip">
@@ -1026,7 +1010,7 @@
           </div>
         </div>
 
-        <aside>
+        <aside id="opsAside">
           <div class="panel">
             <h3 id="stageTitle">Stage Playbook</h3>
             <div class="playbook-list" id="playbookList"></div>
@@ -1038,7 +1022,7 @@
         </aside>
       </section>
 
-      <section class="panel control-card role-context">
+      <section class="panel control-card role-context" id="roleContext">
         <h3>Role Workspace</h3>
         <div class="control-stack">
           <div class="field">
@@ -1138,52 +1122,36 @@
       {
         id: "command",
         label: "Command Center",
-        eyebrow: "Role OS",
-        description: "Start here. Choose the recruiting page your team needs: pipeline, outreach, candidate prep, hiring-manager updates, or reporting.",
+        eyebrow: "Home",
+        description: "Start here. Choose the Talent Flow surface your team needs: recruiting operations, reusable workflows, people lifecycle work, or reporting.",
         views: [
-          { id: "dashboard", label: "Dashboard" },
-          { id: "workflow-library", label: "Workflow Library" },
-          { id: "talent-lifecycle", label: "Talent Lifecycle" }
+          { id: "dashboard", label: "Home" }
         ]
       },
       {
-        id: "pipeline",
-        label: "Pipeline",
-        eyebrow: "Candidates",
-        description: "Track candidate movement, stage health, and active pipeline quality.",
+        id: "recruiting-ops",
+        label: "Recruiting Ops",
+        eyebrow: "Pipeline",
+        description: "Work the synthetic recruiting demo: role context, pipeline movement, outreach, screens, interviews, hiring-manager updates, and reporting.",
         views: [
+          { id: "ops-dashboard", label: "Ops Dashboard" },
           { id: "board", label: "Board" },
-          { id: "table", label: "Tracker" }
-        ]
-      },
-      {
-        id: "outreach",
-        label: "Outreach + Screen",
-        eyebrow: "Recruiter Flow",
-        description: "Manage warm outreach, candidate responses, and recruiter screen capture.",
-        views: [
+          { id: "table", label: "Tracker" },
           { id: "outreach", label: "Outreach Queue" },
-          { id: "screen-workspace", label: "Recruiter Screen" }
-        ]
-      },
-      {
-        id: "candidate-experience",
-        label: "Candidate Experience",
-        eyebrow: "Prep",
-        description: "Create interview playbooks and candidate-facing documents from the same role context.",
-        views: [
+          { id: "screen-workspace", label: "Recruiter Screen" },
           { id: "interview-playbook", label: "Interview Playbook" },
-          { id: "candidate-docs", label: "Candidate Docs" }
-        ]
-      },
-      {
-        id: "hm-partnership",
-        label: "HM Partnership",
-        eyebrow: "Hiring Team",
-        description: "Give hiring managers decision-safe summaries and twice-weekly update drafts.",
-        views: [
+          { id: "candidate-docs", label: "Candidate Docs" },
           { id: "hm-dashboard", label: "HM Dashboard" },
           { id: "hiring-updates", label: "Hiring Updates" }
+        ]
+      },
+      {
+        id: "workflow-library",
+        label: "Workflow Library",
+        eyebrow: "Recruiting",
+        description: "Browse reusable AI-enabled recruiting workflows, operating principles, and human review gates.",
+        views: [
+          { id: "workflow-library", label: "Recruiting Workflows" }
         ]
       },
       {
@@ -1524,6 +1492,8 @@
       sourceFilter: document.getElementById("sourceFilter"),
       metrics: document.getElementById("metrics"),
       stageMap: document.getElementById("stageMap"),
+      roleContext: document.getElementById("roleContext"),
+      opsAside: document.getElementById("opsAside"),
       stageTitle: document.getElementById("stageTitle"),
       playbookList: document.getElementById("playbookList"),
       sectionTabs: document.getElementById("sectionTabs"),
@@ -1599,13 +1569,9 @@
     }
 
     function render() {
-      renderNav();
-      renderMetrics();
-      renderStageMap();
-      renderPlaybook();
       renderWorkspaceNav();
+      renderConditionalChrome();
       renderPrimaryView();
-      renderCandidateDetail();
     }
 
     function findSectionForView(viewId) {
@@ -1626,9 +1592,33 @@
       els.viewToolbar.innerHTML = `
         ${activeSection.views.map(view => `<button class="chip ${view.id === selectedView ? "active" : ""}" data-view="${view.id}">${view.label}</button>`).join("")}
         <span class="toolbar-spacer"></span>
-        <button class="ghost-action" id="resetDemo">Reset Demo</button>
-        <button class="primary-action" id="addSynthetic">+ Add Synthetic Candidate</button>
+        ${isRecruitingOpsActive() ? `<button class="ghost-action" id="resetDemo">Reset Demo</button><button class="primary-action" id="addSynthetic">+ Add Synthetic Candidate</button>` : ""}
       `;
+    }
+
+    function isRecruitingOpsActive() {
+      return selectedSection === "recruiting-ops";
+    }
+
+    function renderConditionalChrome() {
+      const showOps = isRecruitingOpsActive();
+      els.roleContext.style.display = showOps ? "" : "none";
+      els.metrics.style.display = showOps ? "" : "none";
+      els.stageMap.style.display = showOps ? "" : "none";
+      els.opsAside.style.display = showOps ? "" : "none";
+      if (!showOps) {
+        els.stageNav.innerHTML = "";
+        els.metrics.innerHTML = "";
+        els.stageMap.innerHTML = "";
+        els.playbookList.innerHTML = "";
+        els.candidateDetail.innerHTML = "";
+        return;
+      }
+      renderNav();
+      renderMetrics();
+      renderStageMap();
+      renderPlaybook();
+      renderCandidateDetail();
     }
 
     function renderNav() {
@@ -1695,6 +1685,7 @@
 
     function renderPrimaryView() {
       if (selectedView === "dashboard") return renderDashboardView();
+      if (selectedView === "ops-dashboard") return renderRecruitingOpsDashboard();
       if (selectedView === "workflow-library") return renderWorkflowLibrary();
       if (selectedView === "talent-lifecycle") return renderTalentLifecycle();
       if (selectedView === "board") return renderPipelineBoard();
@@ -1709,6 +1700,43 @@
     }
 
     function renderDashboardView() {
+      const role = roles.find(r => r.id === els.roleSelect.value);
+      const homeCards = [
+        ["Run Recruiting Ops", "Recruiting", "Open the synthetic role workspace for pipeline, outreach, screens, interviews, HM updates, and candidate docs.", "ops-dashboard", "Open Recruiting Ops"],
+        ["Browse Workflow Library", "Playbooks", "Review reusable AI-enabled recruiting workflows and human review gates.", "workflow-library", "Open Library"],
+        ["Open People OS", "Lifecycle", "Explore onboarding, People Ops, manager enablement, performance, growth, and internal mobility workflows.", "talent-lifecycle", "Open People OS"],
+        ["Review Reporting", "Progress", "See response signal, source quality, and stage distribution from the demo role.", "analytics", "Open Reporting"]
+      ];
+      els.primaryView.innerHTML = `
+        <div class="role-strip">
+          <div class="insight-card"><span>System</span><strong>Talent Flow</strong></div>
+          <div class="insight-card"><span>Purpose</span><strong>Talent OS</strong></div>
+          <div class="insight-card"><span>Demo Role</span><strong>${role.name}</strong></div>
+          <div class="insight-card"><span>Primary User</span><strong>Recruiting Operator</strong></div>
+        </div>
+        <div class="playbook-list" style="margin-bottom:16px">
+          <div class="playbook-item"><strong>What this is for</strong><span>Talent Flow is a clean operating-system prototype for recruiting and people workflows. It helps a team move from scattered process knowledge to reusable playbooks, dashboard views, and human-reviewed AI workflow patterns.</span></div>
+        </div>
+        <div class="page-card-grid">
+          ${homeCards.map(([title, eyebrow, copy, view, cta]) => `
+            <article class="page-card command-card">
+              <div>
+                <span>${eyebrow}</span>
+                <strong>${title}</strong>
+                <p>${copy}</p>
+              </div>
+              <button class="ghost-action" data-view="${view}">${cta}</button>
+            </article>
+          `).join("")}
+        </div>
+        <div class="health-grid">
+          <div class="health-card"><strong>Current Demo Role</strong><p>${role.name} | ${role.area} | ${role.location}. Candidate data is synthetic and only exists to demonstrate the operating flow.</p></div>
+          <div class="health-card"><strong>How to read it</strong><p>Use Command Center to orient, Recruiting Ops to inspect the candidate demo, Workflow Library to browse recruiting patterns, and People OS for employee lifecycle workflows.</p></div>
+        </div>
+      `;
+    }
+
+    function renderRecruitingOpsDashboard() {
       const all = filteredCandidates();
       const role = roles.find(r => r.id === els.roleSelect.value);
       const roleHealth = getRoleHealth(role);
@@ -1724,13 +1752,11 @@
         [`${role.blockers.length} active blockers`, role.blockers.length ? role.blockers.join(" | ") : "No Talent Ops blockers logged."]
       ];
       const commandCards = [
-        ["Start a Role", "Role Ops", "Create the intake pack, scorecard, candidate-facing brief, and hiring-manager alignment docs.", "workflow-library", "Open Workflow Library"],
-        ["Review Pipeline", "Candidates", "See candidate movement, stage health, and what needs a recruiter decision now.", "board", "Open Pipeline"],
+        ["Review Pipeline", "Candidates", "See candidate movement, stage health, and what needs a recruiter decision now.", "board", "Open Board"],
+        ["Open Tracker", "Candidates", "Search and compare candidates in a structured table view.", "table", "Open Tracker"],
         ["Run Outreach", "Recruiter Flow", "Review personalized email/InMail drafts, response status, and follow-up actions.", "outreach", "Open Outreach"],
         ["Prep Interviews", "Candidate Experience", "Use candidate docs and interview playbooks to make the process clearer and fairer.", "interview-playbook", "Open Interview Prep"],
-        ["Update Hiring Team", "HM Partnership", "Generate decision-safe HM summaries and twice-weekly update drafts.", "hiring-updates", "Open Hiring Updates"],
-        ["Open Workflow Library", "Talent Engineering", "Browse reusable AI-enabled recruiting workflows with clear human review gates.", "workflow-library", "Open Library"],
-        ["Develop Employees", "People OS", "Extend the same operating system into onboarding, manager enablement, growth, performance, and mobility.", "talent-lifecycle", "Open People OS"]
+        ["Update Hiring Team", "HM Partnership", "Generate decision-safe HM summaries and twice-weekly update drafts.", "hiring-updates", "Open Hiring Updates"]
       ];
       els.primaryView.innerHTML = `
         <div class="role-strip">
