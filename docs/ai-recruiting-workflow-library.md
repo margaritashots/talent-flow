@@ -16,22 +16,6 @@ This document synthesizes public conversation around recruiter workflow automati
 
 ## Sourcing + Targeting
 
-### Agentic ATS Rediscovery
-
-Use before net-new sourcing to find existing candidates who may already match the active role.
-
-Prompt pattern:
-
-```text
-Use this active role scorecard: [SCORECARD].
-Search these ATS candidate pools: [PAST_APPLICANTS], [SILVER_MEDALISTS], [NURTURE], [REFERRALS], [PREVIOUSLY_SCREENED].
-Return a recruiter review queue with candidate, source, fit score, evidence, gap or risk, duplicate warning, and recommended action.
-Recommended actions must be one of: re-engage, route to adjacent role, nurture, skip, or source net-new.
-Do not send outreach or change ATS status without recruiter approval.
-```
-
-Human review gate: recruiter validates fit evidence, candidate status, and outreach appropriateness before any message is sent.
-
 ### TAM Analysis
 
 Use at role intake to understand the available talent market before sourcing starts.

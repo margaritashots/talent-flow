@@ -23,7 +23,6 @@ The prototype includes:
 - Command Center team landing page
 - Workflow library for AI-enabled recruiting operations
 - Talent lifecycle library for People Ops and Employee Development
-- Agentic Sourcer pattern for ATS rediscovery and sourcing prioritization
 - Pipeline board and candidate tracker
 - Outreach queue with response tracking
 - Recruiter screen workspace
@@ -55,7 +54,7 @@ The workflow library translates common recruiting and talent lifecycle work into
 
 Recruiting workflows:
 
-- `Sourcing + Targeting`: agentic ATS rediscovery, TAM analysis, target company mapping, profile tiering.
+- `Sourcing + Targeting`: TAM analysis, target company mapping, profile tiering.
 - `Screening + Debriefs`: candidate shortlist briefs, structured post-interview debriefs.
 - `Outreach + Marketing`: candidate email drafts, reply triage, recruitment marketing assets.
 - `Reporting`: hiring-team pipeline updates, Slack-ready summaries, recruiter activity dashboards.
@@ -103,7 +102,7 @@ This project is designed to eventually support an MCP-style connector layer so i
 
 Future connector targets:
 
-- `ATS`: roles, candidates, stages, application history, interview status, offers, rediscovery pools, nurture status.
+- `ATS`: roles, candidates, stages, application history, interview status, offers.
 - `HRIS`: employee profiles, lifecycle changes, onboarding status, reporting fields.
 - `Slack`: hiring-team updates, decision threads, stakeholder blockers, async escalation summaries.
 - `Notion`: playbooks, role docs, candidate-facing guides, hiring-manager dashboards, team knowledge base.
